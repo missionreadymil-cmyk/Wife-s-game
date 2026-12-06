@@ -1,6 +1,6 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><title>Trash Panda — Small Town Adventures</title><style>
 *{box-sizing:border-box}body{margin:0;background:#131c26;color:#fff;font:14px system-ui,sans-serif;overflow:hidden;touch-action:none}canvas{width:100vw;height:100dvh;display:block}#hud{position:absolute;top:15px;left:15px;pointer-events:none;text-shadow:0 2px 5px #000}#hud h1{margin:0;font-size:21px;letter-spacing:1px}#hud small{color:#f8d59b}#stats{margin-top:9px;background:#17262bba;padding:9px 12px;border-radius:10px;line-height:1.6}#prompt{position:absolute;bottom:19%;left:50%;transform:translateX(-50%);max-width:85%;text-align:center;background:#152126e8;padding:10px 18px;border-radius:12px;pointer-events:none}#toast{position:absolute;top:18%;left:50%;transform:translateX(-50%);text-align:center;background:#17262bd9;border-radius:10px;padding:10px 16px;opacity:0;transition:opacity .2s;pointer-events:none}#help{position:absolute;right:14px;top:14px;text-align:right;text-shadow:0 1px 5px black;font-size:12px;line-height:1.6}#touch{display:none;position:absolute;inset:auto 0 14px;justify-content:space-between;padding:0 16px;align-items:end;pointer-events:none}.pad{display:grid;grid-template-columns:repeat(3,45px);gap:4px;pointer-events:auto}.actions{display:grid;grid-template-columns:repeat(2,65px);gap:6px;pointer-events:auto}button{color:white;background:#17262bcc;border:1px solid #ffffff70;border-radius:11px;min-height:45px;font-weight:600;touch-action:none}button:active{background:#c98b48}#start{position:absolute;inset:0;background:linear-gradient(110deg,#11212bed,#11212b77);display:flex;align-items:center;padding:7vw;z-index:10}#start article{max-width:530px}#start h1{font-size:clamp(36px,7vw,78px);line-height:.95;margin:12px 0;color:#ffdda4}#start p{line-height:1.6;color:#e0e9e8}#start button{background:#eead61;color:#17252b;padding:12px 30px;border:0;font-size:18px}#start .eyebrow{letter-spacing:3px;font-size:12px}#mini{position:absolute;right:15px;bottom:18px;width:112px;height:112px;background:#10211ec9;border:1px solid #ffffff70;border-radius:50%;pointer-events:none}#error{position:absolute;inset:20%;background:#17262b;padding:30px;display:none;z-index:20}@media(pointer:coarse),(max-width:900px){#touch{display:flex}#help{display:none}#mini{bottom:170px;width:76px;height:76px}#prompt{bottom:145px}#hud h1{font-size:16px}#stats{font-size:12px}}
-</style></head><body><canvas id="world"></canvas><div id="hud"><h1>TRASH PANDA</h1><small>MAPLE CREEK • EXPLORATION PROTOTYPE</small><div id="stats"></div></div><div id="help">WASD / arrows · move<br>Mouse drag / Q R · camera<br>Shift · run · Space · jump<br>E · interact · C · climb / descend<br>N · day / night · X · reset</div><div id="prompt"></div><div id="toast"></div><canvas id="mini" width="140" height="140"></canvas><div id="touch"><div class="pad"><span></span><button data-key="w">▲</button><span></span><button data-key="a">◀</button><button data-key="s">▼</button><button data-key="d">▶</button></div><div class="actions"><button data-key="c">Climb</button><button data-key="e">Grab</button><button data-key=" ">Jump</button><button data-key="shift">Run</button><button data-key="q">View ↶</button><button data-key="r">View ↷</button><button data-key="n">Night</button><button data-key="x">Reset</button></div></div><div id="start"><article><div class="eyebrow">MISSION READY ARCADE • EARLY BUILD 0.7.2</div><h1>Trash Panda<br>Small Town Adventures</h1><p>Welcome to Maple Creek. Explore gardens, sneak into a furnished cottage, investigate the diner dumpster and find a way onto the rooftops. No timer. No required route. Just a curious raccoon and a town full of possibilities.</p><p>Desktop and touch controls • Original procedural 3D assets • Compatibility renderer • No internet dependency</p><button id="play" disabled>Loading Maple Creek…</button><p id="boot-status" role="status">Starting game engine. If this message never changes, open the file in a browser that runs JavaScript.</p></article></div><div id="error"></div><script>
+</style></head><body><canvas id="world"></canvas><div id="hud"><h1>TRASH PANDA</h1><small>MAPLE CREEK • EXPLORATION PROTOTYPE</small><div id="stats"></div></div><div id="help">WASD / arrows · move<br>Mouse drag / Q R · camera<br>Shift · run · Space · jump<br>E · interact · C · climb / descend<br>N · day / night · X · reset</div><div id="prompt"></div><div id="toast"></div><canvas id="mini" width="140" height="140"></canvas><div id="touch"><div class="pad"><span></span><button data-key="w">▲</button><span></span><button data-key="a">◀</button><button data-key="s">▼</button><button data-key="d">▶</button></div><div class="actions"><button data-key="c">Climb</button><button data-key="e">Grab</button><button data-key=" ">Jump</button><button data-key="shift">Run</button><button data-key="q">View ↶</button><button data-key="r">View ↷</button><button data-key="n">Night</button><button data-key="x">Reset</button></div></div><div id="start"><article><div class="eyebrow">MISSION READY ARCADE • EARLY BUILD 0.8.0</div><h1>Trash Panda<br>Small Town Adventures</h1><p>Welcome to Maple Creek. Explore gardens, sneak into a furnished cottage, investigate the diner dumpster and find a way onto the rooftops. No timer. No required route. Just a curious raccoon and a town full of possibilities.</p><p>Desktop and touch controls • Original procedural 3D assets • Compatibility renderer • No internet dependency</p><button id="play" disabled>Loading Maple Creek…</button><p id="boot-status" role="status">Starting game engine. If this message never changes, open the file in a browser that runs JavaScript.</p></article></div><div id="error"></div><script>
 'use strict';
 const canvas=document.getElementById('world');let nativeGL=null;try{nativeGL=canvas.getContext('webgl',{antialias:true,alpha:false})}catch(e){};const compat=!nativeGL,ctx=compat?canvas.getContext('2d'):null;let softFaces=[],softVP=null,softSky=null;const gl=nativeGL||new Proxy({}, {get:(_,k)=>k==='getShaderParameter'||k==='getProgramParameter'?()=>true:k==='createBuffer'?()=>({}):()=>0});
 function fatal(e){const b=document.getElementById('boot-status');b.textContent='Game could not start: '+(e.message||e);document.getElementById('start').style.display='flex';document.getElementById('play').disabled=true;}window.addEventListener('error',e=>fatal(e));
@@ -191,64 +191,135 @@ box(-19,.05,12,15,.09,7,'8caa55');orb(-19,.075,12,8,.08,4.6,'6896a1',0,.14,0,0,.
 for(let j=0;j<36;j++){let x=(rand()-.5)*88,z=(rand()-.5)*85;if(Math.abs(x)<8||Math.abs(z)<8||solids.some(o=>Math.abs(x-o.x)<o.w/2+2&&Math.abs(z-o.z)<o.d/2+2))continue;if(j%3===0)shrub(x,z);else tree(x,z,4.3+rand()*2.4)}tree(-10,-13,5.6);tree(-25,11,5.3);tree(8,14,5.8);for(let i=-38;i<40;i+=12){for(let s of [-1,1]){tube(i,1.9,s*7,.11,3.8,.11,'4f585a');box(i,.08,s*7,.4,.16,.4,'646b6a');box(i,3.78,s*6.75,.52,.13,.5,'414e51');obj(ball,i,3.65,s*6.75,.37,.12,.37,'f8e3ad',0,.02,0,0,.65)}}
 // Cars have a continuous shaped body, separate glazed cabin, four aligned wheels.
 // These are low-poly original vehicle forms, not licensed production models.
+// Vehicle art pass: original, distinct road-going body styles and separate functional components.
 const vehicles=[],traffic=[];
-function carShell(rows){const faces=[];let rings=rows.map(([z,w,low,high])=>{let h=high-low;return [[-w*.82,low,z],[w*.82,low,z],[w,low+h*.18,z],[w,high-h*.18,z],[w*.84,high,z],[-w*.84,high,z],[-w,high-h*.18,z],[-w,low+h*.18,z]]});for(let i=0;i<rings.length-1;i++)for(let k=0;k<8;k++)faces.push([rings[i][k],rings[i][(k+1)%8],rings[i+1][(k+1)%8],rings[i+1][k]].reverse());faces.push(rings[0].slice().reverse(),rings[rings.length-1]);let m=poly(faces);m.raccoonFaces=faces;return m}
-const bodyMesh=carShell([[-1.87,.72,.27,.65],[-1.74,.86,.23,.77],[-1.53,.91,.29,.85],[-1.43,.91,.48,.87],[-1.16,.92,.66,.89],[-.89,.91,.43,.91],[-.72,.90,.23,.91],[.65,.90,.23,.91],[.89,.91,.43,.86],[1.16,.92,.66,.79],[1.43,.91,.48,.76],[1.57,.88,.27,.74],[1.78,.80,.25,.70],[1.87,.70,.27,.64]]);
-const cabinMesh=carShell([[-1.16,.62,.80,.84],[-.90,.70,.81,1.18],[-.53,.73,.86,1.44],[.05,.73,.86,1.48],[.49,.70,.85,1.43],[1.0,.64,.82,.87]]);
-const roofMesh=carShell([[-.60,.60,1.39,1.41],[-.49,.66,1.42,1.47],[.02,.68,1.44,1.50],[.43,.64,1.42,1.46],[.51,.56,1.39,1.41]]);
-function car(x,z,hex,moving=false,heading=0){
- const start=scene.length,wheels=[];
- function o(shape,lx,y,lz,sx,sy,sz,col,tex=-12,ry=0,rz=0,rx=0){let v=obj(shape,lx,y,lz,sx,sy,sz,col,ry,tex,rz,rx);v.local={x:lx,y,z:lz,ry,rz,rx};return v}
- o(bodyMesh,0,0,0,1,1,1,hex);
- o(cabinMesh,0,0,0,1,1,1,'405966',-10);
- o(roofMesh,0,0,0,1,1,1,hex,-12);
+function autoSurface(faces,smooth=false){
+ let p=[],n=[],normals=new Map(),key=v=>v.map(x=>x.toFixed(5)).join(',');
+ const faceNormals=faces.map(f=>norm(cross(f[1].map((v,i)=>v-f[0][i]),f[2].map((v,i)=>v-f[0][i]))));
+ if(smooth)faces.forEach((f,i)=>f.forEach(v=>{let k=key(v),a=normals.get(k)||[0,0,0];normals.set(k,a.map((x,j)=>x+faceNormals[i][j]))}));
+ faces.forEach((f,i)=>{for(let j=1;j<f.length-1;j++)for(let v of [f[0],f[j],f[j+1]]){p.push(...v);n.push(...(smooth?norm(normals.get(key(v))):faceNormals[i]))}});
+ let m=mesh(p,n);m.raccoonFaces=faces;m.vehicleMesh=true;m.extent=Math.max(...faces.flat().map(v=>Math.hypot(...v)));return m
+}
+function autoRing(z,w,low,high){
+ const h=high-low;
+ return [[-w*.79,low,z],[w*.79,low,z],[w*.94,low+h*.07,z],[w,low+h*.25,z],[w,high-h*.27,z],[w*.965,high-h*.11,z],[w*.84,high-h*.02,z],[w*.56,high,z],[-w*.56,high,z],[-w*.84,high-h*.02,z],[-w*.965,high-h*.11,z],[-w,high-h*.27,z],[-w,low+h*.25,z],[-w*.94,low+h*.07,z]]
+}
+function autoShell(rows){const rings=rows.map(r=>autoRing(...r)),faces=[];for(let i=0;i<rings.length-1;i++)for(let j=0;j<rings[i].length;j++){let k=(j+1)%rings[i].length;faces.push([rings[i][j],rings[i][k],rings[i+1][k],rings[i+1][j]])}faces.push(rings[0].slice().reverse(),rings[rings.length-1]);return autoSurface(faces,true)}
+const autoStyles={
+ sedan:{len:4.32,w:.91,r:.345,ax:1.32,roof:1.48,roofFront:.51,roofBack:-.66,glassFront:1.04,glassBack:-1.17,hood:.82,deck:.87,clear:.22},
+ hatch:{len:4.05,w:.88,r:.335,ax:1.24,roof:1.55,roofFront:.46,roofBack:-1.12,glassFront:1.00,glassBack:-1.69,hood:.81,deck:.91,clear:.21},
+ crossover:{len:4.54,w:.97,r:.385,ax:1.38,roof:1.76,roofFront:.65,roofBack:-1.35,glassFront:1.20,glassBack:-1.92,hood:.99,deck:1.04,clear:.28}
+};
+function autoModel(q){
+ const end=q.len/2,rows=[];
+ for(let i=0;i<=Math.ceil(q.len/.085);i++){
+  let z=-end+q.len*i/Math.ceil(q.len/.085),edge=Math.abs(z)/end,nearWheel=Math.min(Math.abs(z-q.ax),Math.abs(z+q.ax)),arch=q.r+.075;
+  let cut=nearWheel<arch?q.r+Math.sqrt(arch*arch-nearWheel*nearWheel):q.clear;
+  let top=z>q.glassFront?q.hood-(z-q.glassFront)/(end-q.glassFront)*.14:z<q.glassBack?q.deck-(q.glassBack-z)/(q.glassBack+end)*.09:q.deck;
+  let w=q.w*(1-.10*Math.pow(edge,7));if(i===0||i===Math.ceil(q.len/.085))w*=.87;
+  rows.push([z,w,Math.min(top-.085,Math.max(q.clear,cut)),top]);
+ }
+ let body=autoShell(rows),roofW=q.w*.70,glassW=q.w*.84;
+ let cabin=autoShell([[q.glassBack,glassW,q.deck-.04,q.deck+.025],[q.roofBack,roofW,q.deck-.035,q.roof-.045],[q.roofFront,roofW,q.deck-.035,q.roof-.045],[q.glassFront,glassW,q.hood-.025,q.hood+.02]]);
+ let roof=autoShell([[q.roofBack-.035,roofW*.92,q.roof-.075,q.roof-.041],[q.roofBack+.09,roofW,q.roof-.065,q.roof-.006],[q.roofFront-.09,roofW,q.roof-.065,q.roof],[q.roofFront+.035,roofW*.92,q.roof-.075,q.roof-.041]]);
+ return {body,cabin,roof}
+}
+const autoMeshes=Object.fromEntries(Object.entries(autoStyles).map(([k,v])=>[k,autoModel(v)]));
+function tireMesh(){
+ let faces=[],N=28,profile=[[-.50,.37],[-.48,.44],[-.34,.49],[-.20,.50],[.20,.50],[.34,.49],[.48,.44],[.50,.37]];
+ const point=(i,j)=>{let a=j*Math.PI*2/N,[x,r]=profile[i];return [x,r*Math.cos(a),r*Math.sin(a)]};
+ for(let i=0;i<profile.length-1;i++)for(let j=0;j<N;j++)faces.push([point(i,j),point(i,j+1),point(i+1,j+1),point(i+1,j)]);
+ return autoSurface(faces,true)
+}
+const tireShape=tireMesh();
+function car(x,z,hex,moving=false,heading=0,style='sedan'){
+ const q=autoStyles[style],m=autoMeshes[style],start=scene.length,wheels=[],lights=[],end=q.len/2;
+ function o(shape,lx,y,lz,sx,sy,sz,col,tex=-12,ry=0,rz=0,rx=0){let v=obj(shape,lx,y,lz,sx,sy,sz,col,ry,tex,rz,rx);v.local={x:lx,y,z:lz,ry,rz,rx};v.vehiclePart=true;return v}
+ function link(a,b,w,d,col){let dx=b[0]-a[0],dy=b[1]-a[1],dz=b[2]-a[2];return o(ball,(a[0]+b[0])/2,(a[1]+b[1])/2,(a[2]+b[2])/2,w,Math.hypot(dx,dy,dz)+.025,d,col,-12,0,-Math.atan2(dx,Math.hypot(dy,dz)),Math.atan2(dz,dy))}
+ o(m.body,0,0,0,1,1,1,hex);o(m.cabin,0,0,0,1,1,1,'34444b',-10);o(m.roof,0,0,0,1,1,1,hex);
+ // Underbody and black wheel wells, distinct from the painted panels.
+ o(cube,0,q.clear+.045,0,q.w*1.28,.13,q.len*.80,'252728',-17);
  for(let s of [-1,1]){
-  // Pillars, lower sill, mirrors, door seam/handle and lamps.
-  o(cube,s*.724,1.15,-.20,.048,.51,.072,hex,-12);o(cube,s*.685,1.11,.67,.047,.62,.062,hex,-12,0,0,.61);o(cube,s*.67,1.12,-.84,.05,.59,.075,hex,-12,0,0,-.58);o(cube,s*.91,.66,-.18,.015,.37,.018,'383f40',-11);
-  o(cube,s*.85,.48,0,.055,.15,2.93,'343936',-11);
-  o(cube,s*.89,.87,-.08,.04,.038,.20,'b7b8b1',-12);
-  o(ball,s*.87,1.15,.53,.25,.16,.24,hex);
-  o(ball,s*.56,.67,1.77,.42,.12,.11,'dfebef',-10);o(ball,s*.54,.67,1.815,.24,.073,.023,'f5e8c5',-11);
-  o(ball,s*.59,.67,-1.72,.32,.14,.085,'a53530',-11);
+  let w=q.w,glassW=w*.84,roofW=w*.70,mid=(q.roofBack+q.roofFront)/2;
+  link([s*glassW,q.hood,q.glassFront],[s*roofW,q.roof-.045,q.roofFront],.064,.055,hex);
+  link([s*glassW,q.deck,q.glassBack],[s*roofW,q.roof-.045,q.roofBack],.070,.058,hex);
+  link([s*glassW,q.deck-.005,mid],[s*roofW,q.roof-.05,mid],.052,.06,'252a2c');
+  link([s*glassW,q.deck-.015,q.glassBack],[s*glassW,q.hood-.015,q.glassFront],.033,.040,'b0b1a9');
+  // Door seams and painted handles follow the side of the cabin.
+  for(const zz of [mid,mid+.67]){o(cube,s*(w+.004),q.deck-.21,zz,.014,.37,.012,'3d3c39',0);o(ball,s*(w+.018),q.deck-.06,zz-.12,.035,.048,.18,hex);}
+  o(ball,s*w*.89,q.hood+.15,q.glassFront-.13,.13,.075,.16,'282c2b',-17);
+  o(ball,s*w*1.02,q.hood+.17,q.glassFront-.18,.26,.16,.25,hex);
+  o(ball,s*w*1.05,q.hood+.17,q.glassFront-.30,.18,.10,.035,'829092',-10);
+  o(ball,s*w*.70,q.hood-.12,end-.12,.40,.15,.20,'dce4e1',-10);
+  let head=o(ball,s*w*.69,q.hood-.12,end-.037,.30,.075,.05,'eee7ca',-10);head.lamp='head';lights.push(head);
+  o(ball,s*w*.72,q.deck-.14,-end+.10,.38,.16,.19,'8f2422',-11);
+  let tail=o(ball,s*w*.72,q.deck-.13,-end+.02,.27,.09,.045,'bc3329',-11);tail.lamp='tail';lights.push(tail);
   for(let k of [-1,1]){
-   let tire=o(cyl,s*.86,.35,k*1.16,.68,.22,.68,'242829',-11,0,Math.PI/2);
-   let hub=o(cyl,s*.981,.35,k*1.16,.45,.045,.45,'a9aba6',-12,0,Math.PI/2);
-   let cap=o(cyl,s*1.011,.35,k*1.16,.19,.032,.19,'555c5a',-12,0,Math.PI/2);
-   wheels.push(tire,hub,cap);for(let n=0;n<5;n++){let spoke=o(cube,s*1.008,.35,k*1.16,.022,.31,.047,'777e80',-12);spoke.wheelSpoke={angle:n*Math.PI/5};}
+   let zz=k*q.ax;
+   o(ball,s*w*.77,q.r+.035,zz,.25,(q.r+.10)*2,(q.r+.10)*2,'242626',-17);
+   let tire=o(tireShape,s*w*.91,q.r,zz,.245,q.r*2,q.r*2,'242321',-17);wheels.push(tire);
+   let hub=o(cyl,s*(w*.91+.132),q.r,zz,q.r*1.52,.037,q.r*1.52,'555b5d',-12,0,Math.PI/2);wheels.push(hub);
+   let disc=o(cyl,s*(w*.91+.157),q.r,zz,q.r*1.24,.027,q.r*1.24,'303638',-12,0,Math.PI/2);wheels.push(disc);
+   for(let j=0;j<5;j++){
+    let a=j*Math.PI*2/5,rad=q.r*.41;
+    let spoke=o(cube,s*(w*.91+.18),q.r+Math.cos(a)*rad,zz+Math.sin(a)*rad,.026,q.r*.60,.045,'a7acac',-12);
+    spoke.wheelSpoke={angle:a,radius:rad,y:q.r,z:zz};wheels.push(spoke);
+   }
+   let cap=o(cyl,s*(w*.91+.185),q.r,zz,.125,.034,.125,'95999a',-12,0,Math.PI/2);wheels.push(cap);
   }
  }
- o(ball,0,.37,1.78,1.62,.16,.16,'3a403f',-11);o(ball,0,.37,-1.78,1.62,.16,.16,'3a403f',-11);
- o(cube,0,.53,1.87,.69,.15,.045,'343a39',-12);for(let n=0;n<3;n++)o(cube,0,.49+n*.037,1.895,.62,.012,.018,'858c89',-12);o(cube,0,.49,-1.87,.30,.13,.035,'dfded1',-11);
- const parts=scene.slice(start),collider={x,z,w:1.93,d:3.74,h:1.5,y:gradeAt(x,z),vehicle:true},surface={x,z,w:1.35,d:1.06,y:1.50+gradeAt(x,z)};
+ o(ball,0,q.clear+.13,end-.06,q.w*1.75,.15,.19,'333735',-17);
+ o(ball,0,q.clear+.13,-end+.06,q.w*1.75,.15,.19,'333735',-17);
+ o(ball,0,q.hood-.24,end-.002,q.w*.90,.24,.12,'242829',-17);
+ for(let n=0;n<4;n++)o(cube,0,q.hood-.31+n*.045,end+.047,q.w*.76,.014,.023,'8c9493',-12);
+ o(cube,0,q.deck-.24,-end-.025,.30,.13,.025,'dedbd0',-11);
+ o(cube,0,q.hood-.36,end+.050,.30,.12,.025,'dedbd0',-11);
+ const parts=scene.slice(start),collider={x,z,w:q.w*2.18,d:q.len,h:q.roof,y:gradeAt(x,z),vehicle:true},surface={x,z,w:q.w*1.34,d:q.roofFront-q.roofBack,y:q.roof+gradeAt(x,z)};
  solids.push(collider);surfaces.push(surface);
- let t={x,z,y:surface.y,name:moving?'moving vehicle':'parked car',type:'climb',reach:2.5};targets.push(t);
- const v={x,z,heading,parts,wheels,collider,surface,target:t,moving,speed:0,roll:0};vehicles.push(v);if(moving)traffic.push(v);placeVehicle(v);return v
+ let t={x,z,y:surface.y,name:moving?'moving '+style:'parked '+style,type:'climb',reach:2.75};targets.push(t);
+ const v={x,z,heading,parts,wheels,lights,collider,surface,target:t,moving,speed:0,roll:0,style,q,braking:false,heave:0};vehicles.push(v);if(moving)traffic.push(v);placeVehicle(v);return v
 }
 function placeVehicle(v){
- let sn=Math.sin(v.heading),cs=Math.cos(v.heading),g=gradeAt(v.x,v.z);
- for(const o of v.parts){const l=o.local;o.x=v.x+l.x*cs+l.z*sn;o.z=v.z-l.x*sn+l.z*cs;o.y=l.y+g;o.ry=l.ry+v.heading;o.rx=l.rx;o.rz=l.rz;if(o.shape===cyl&&v.wheels.includes(o))o.rx=v.roll;if(o.wheelSpoke)o.rx=v.roll+o.wheelSpoke.angle;}
- Object.assign(v.collider,{x:v.x,z:v.z,y:g,w:Math.abs(cs)*1.93+Math.abs(sn)*3.74,d:Math.abs(cs)*3.74+Math.abs(sn)*1.93});
- Object.assign(v.surface,{x:v.x,z:v.z,y:g+1.50,w:Math.abs(cs)*1.35+Math.abs(sn)*1.06,d:Math.abs(cs)*1.06+Math.abs(sn)*1.35});
- Object.assign(v.target,{x:v.x,z:v.z,y:v.surface.y});
+ let sn=Math.sin(v.heading),cs=Math.cos(v.heading),g=gradeAt(v.x,v.z),q=v.q;
+ const wheelSet=new Set(v.wheels),bodyOffset=v.heave||0;
+ for(const o of v.parts){const l=o.local,isWheel=wheelSet.has(o);let y=l.y,z=l.z;
+  if(o.wheelSpoke){let a=o.wheelSpoke.angle+v.roll;y=o.wheelSpoke.y+Math.cos(a)*o.wheelSpoke.radius;z=o.wheelSpoke.z+Math.sin(a)*o.wheelSpoke.radius;o.rx=a;}
+  else o.rx=isWheel?v.roll:l.rx;
+  o.x=v.x+l.x*cs+z*sn;o.z=v.z-l.x*sn+z*cs;o.y=y+g+(isWheel?0:bodyOffset);o.ry=l.ry+v.heading;o.rz=l.rz;
+ }
+ Object.assign(v.collider,{x:v.x,z:v.z,y:g,h:q.roof+bodyOffset,w:Math.abs(cs)*q.w*2.18+Math.abs(sn)*q.len,d:Math.abs(cs)*q.len+Math.abs(sn)*q.w*2.18});
+ // Center the climbing support on the actual roof, not the middle of the vehicle.
+ let roofCenter=(q.roofFront+q.roofBack)/2;
+ Object.assign(v.surface,{x:v.x+roofCenter*sn,z:v.z+roofCenter*cs,y:g+q.roof+bodyOffset,w:Math.abs(cs)*q.w*1.34+Math.abs(sn)*(q.roofFront-q.roofBack),d:Math.abs(cs)*(q.roofFront-q.roofBack)+Math.abs(sn)*q.w*1.34});
+ Object.assign(v.target,{x:v.x,z:v.z,y:v.surface.y,landing:[v.surface.x,v.surface.z]});
+ for(const l of v.lights)l.glow=l.lamp==='head'?(night?.85:.07):(v.braking?1.10:night?.35:.02);
 }
-car(-12,3,'8e443d');car(26,26,'4a7390');car(32,25,'ded6c0');car(3,-18,'6f8065');
-car(-40,-2.45,'7b8b93',true,Math.PI/2);car(39,2.35,'b49b77',true,-Math.PI/2);
+car(-12,3,'8e443d',false,Math.PI/2,'sedan');car(26,26,'4a7390',false,0,'crossover');car(32,25,'ded6c0',false,0,'hatch');car(3,-18,'6f8065',false,0,'sedan');
+car(-40,-2.45,'7b8b93',true,Math.PI/2,'hatch');car(39,2.35,'b49b77',true,-Math.PI/2,'crossover');
 function updateTraffic(dt){
  for(const v of traffic){
-  let dir=Math.sin(v.heading),old=v.x,front=v.x+dir*2.05,brake=false;
-  // Cars stop for the player/pedestrians and parked vehicles within a braking corridor.
-  if(player.y<v.collider.y+1.15&&Math.abs(player.z-v.z)<1.35&&(player.x-front)*dir>-.45&&(player.x-front)*dir<6)brake=true;
-  for(const p of people)if(Math.abs(p.z-v.z)<1.25&&(p.x-front)*dir>-.2&&(p.x-front)*dir<4.5)brake=true;
-  for(const o of vehicles)if(o!==v&&Math.abs(o.z-v.z)<1.95&&(o.x-front)*dir>-.1&&(o.x-front)*dir<5.2)brake=true;
-  v.speed=Math.max(0,Math.min(4.2,v.speed+(brake?-7:2.2)*dt));let nx=v.x+dir*v.speed*dt;
-  if(v.speed>0&&solids.some(o=>o!==v.collider&&o.vehicle&&Math.abs(nx-o.x)<(v.collider.w+o.w)/2+.14&&Math.abs(v.z-o.z)<(v.collider.d+o.d)/2+.1)){nx=v.x;v.speed=0;}
-  // Loop beyond the playable boundary; no in-view teleport at the road end.
+  let dir=Math.sin(v.heading),old=v.x,oldRoof=v.surface.y,front=v.x+dir*v.q.len*.5;
+  let targetSpeed=4.2,stopDist=Infinity;
+  function detect(x,z,r){let ahead=(x-front)*dir-r;if(Math.abs(z-v.z)<v.q.w+r+.12&&ahead> -1.1)stopDist=Math.min(stopDist,Math.max(0,ahead));}
+  if(player.y<v.collider.y+1.15)detect(player.x,player.z,.34);
+  for(const p of people)detect(p.x,p.z,.35);
+  for(const o of vehicles)if(o!==v&&Math.abs(o.z-v.z)<v.collider.d/2+o.collider.d/2+.20)detect(o.x,o.z,o.collider.w/2);
+  if(Number.isFinite(stopDist))targetSpeed=Math.min(targetSpeed,Math.sqrt(2*3.5*Math.max(0,stopDist-.75)));
+  let prev=v.speed,accel=Math.max(-5.5,Math.min(1.8,(targetSpeed-v.speed)*3));v.speed=Math.max(0,Math.min(4.2,v.speed+accel*dt));if(targetSpeed<.04&&v.speed<.06)v.speed=0;
+  let advance=Math.min(v.speed*dt,Number.isFinite(stopDist)?Math.max(0,stopDist-.55):Infinity),nx=v.x+dir*advance;
+  if(solids.some(o=>o!==v.collider&&o.vehicle&&Math.abs(nx-o.x)<(v.collider.w+o.w)/2+.10&&Math.abs(v.z-o.z)<(v.collider.d+o.d)/2+.07)){nx=v.x;v.speed=0;}
   let wrapped=false;if(nx>50||nx< -50){nx=dir>0?-50:50;wrapped=true}
-  if(player.climb&&player.climb.to&&Math.hypot(player.climb.to[0]-old,player.climb.to[2]-v.z)<1.2&&!wrapped){player.climb.to[0]+=nx-old;}
-  if(!player.climb&&Math.abs(player.y-v.surface.y)<.11&&Math.abs(player.x-old)<v.surface.w/2&&Math.abs(player.z-v.z)<v.surface.d/2&&!wrapped)player.x+=nx-old;
-  v.x=nx;v.roll+=v.speed*dt/.34;placeVehicle(v);
+  v.braking=targetSpeed<prev-.08||Number.isFinite(stopDist)&&stopDist<1.2;
+  let rider=!player.climb&&Math.abs(player.y-oldRoof)<.11&&Math.abs(player.x-v.surface.x)<v.surface.w/2&&Math.abs(player.z-v.surface.z)<v.surface.d/2;
+  if(player.climb&&player.climb.to&&Math.hypot(player.climb.to[0]-v.surface.x,player.climb.to[2]-v.surface.z)<1.2&&!wrapped)player.climb.to[0]+=nx-old;
+  v.heave+=(Math.sin(v.roll*1.1)*Math.min(.008,v.speed*.002)-v.heave)*(1-Math.exp(-dt*9));
+  v.x=nx;v.roll+=(wrapped?advance:Math.abs(nx-old))/v.q.r;placeVehicle(v);
+  if(rider&&!wrapped){player.x+=nx-old;player.y+=v.surface.y-oldRoof;}
  }
+ // Parked head/tail lights respond to day/night too.
+ for(const v of vehicles)if(!v.moving)for(const l of v.lights)l.glow=l.lamp==='head'?(night?.12:0):0;
 }
+
 // Preserve the material/art pass from v0.3.0, now shared with revised geometry.
 // v0.3.0 Maple Creek art pass. Environment detail has its own deterministic stream.
 const mat={grass:-1,asphalt:-2,brick:-3,wood:-4,siding:-5,roof:-6,bark:-7,leaf:-8,water:-9,glass:-10,plastic:-11,metal:-12,concrete:-13,fur:-14,cloth:-15,skin:-16,rubber:-17};
@@ -365,7 +436,7 @@ for(let j=0;j<112;j++){
 // Cache static bounds, inexpensive sphere-frustum rejection and distance LOD.
 // Large ground/roads stay visible; near details never affect physics.
 function visibleArt(o,vp){if(o.consumed)return false;
- const radius=o.shape===bodyMesh||o.shape===cabinMesh||o.shape===roofMesh?2.4:Math.hypot(o.sx,o.sy,o.sz)*.53,dx=o.x-player.x,dz=o.z-player.z;
+ const radius=o.shape.vehicleMesh?Math.max(o.sx,o.sy,o.sz)*o.shape.extent:Math.hypot(o.sx,o.sy,o.sz)*.53,dx=o.x-player.x,dz=o.z-player.z;
  const range=o.detailRange||65;if(Math.abs(dx)>range+radius||Math.abs(dz)>range+radius)return false;
  // Keep the roof opaque; the camera is constrained by physical and visual surfaces.
  if(o.sx>20||o.sz>20)return true;
