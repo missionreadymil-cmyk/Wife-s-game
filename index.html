@@ -1,6 +1,6 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><title>Trash Panda — Small Town Adventures</title><style>
 *{box-sizing:border-box}body{margin:0;background:#131c26;color:#fff;font:14px system-ui,sans-serif;overflow:hidden;touch-action:none}canvas{width:100vw;height:100dvh;display:block}#hud{position:absolute;top:15px;left:15px;pointer-events:none;text-shadow:0 2px 5px #000}#hud h1{margin:0;font-size:21px;letter-spacing:1px}#hud small{color:#f8d59b}#stats{margin-top:9px;background:#17262bba;padding:9px 12px;border-radius:10px;line-height:1.6}#prompt{position:absolute;bottom:19%;left:50%;transform:translateX(-50%);max-width:85%;text-align:center;background:#152126e8;padding:10px 18px;border-radius:12px;pointer-events:none}#toast{position:absolute;top:18%;left:50%;transform:translateX(-50%);text-align:center;background:#17262bd9;border-radius:10px;padding:10px 16px;opacity:0;transition:opacity .2s;pointer-events:none}#help{position:absolute;right:14px;top:14px;text-align:right;text-shadow:0 1px 5px black;font-size:12px;line-height:1.6}#touch{display:none;position:absolute;inset:auto 0 14px;justify-content:space-between;padding:0 16px;align-items:end;pointer-events:none}.pad{display:grid;grid-template-columns:repeat(3,45px);gap:4px;pointer-events:auto}.actions{display:grid;grid-template-columns:repeat(2,65px);gap:6px;pointer-events:auto}button{color:white;background:#17262bcc;border:1px solid #ffffff70;border-radius:11px;min-height:45px;font-weight:600;touch-action:none}button:active{background:#c98b48}#start{position:absolute;inset:0;background:linear-gradient(110deg,#11212bed,#11212b77);display:flex;align-items:center;padding:7vw;z-index:10}#start article{max-width:530px}#start h1{font-size:clamp(36px,7vw,78px);line-height:.95;margin:12px 0;color:#ffdda4}#start p{line-height:1.6;color:#e0e9e8}#start button{background:#eead61;color:#17252b;padding:12px 30px;border:0;font-size:18px}#start .eyebrow{letter-spacing:3px;font-size:12px}#mini{position:absolute;right:15px;bottom:18px;width:112px;height:112px;background:#10211ec9;border:1px solid #ffffff70;border-radius:50%;pointer-events:none}#error{position:absolute;inset:20%;background:#17262b;padding:30px;display:none;z-index:20}@media(pointer:coarse),(max-width:900px){#touch{display:flex}#help{display:none}#mini{bottom:170px;width:76px;height:76px}#prompt{bottom:145px}#hud h1{font-size:16px}#stats{font-size:12px}}
-</style></head><body><canvas id="world"></canvas><div id="hud"><h1>TRASH PANDA</h1><small>MAPLE CREEK • EXPLORATION PROTOTYPE</small><div id="stats"></div></div><div id="help">WASD / arrows · move<br>Mouse drag / Q R · camera<br>Shift · run · Space · jump<br>E · interact · C · climb / descend<br>N · day / night · X · reset</div><div id="prompt"></div><div id="toast"></div><canvas id="mini" width="140" height="140"></canvas><div id="touch"><div class="pad"><span></span><button data-key="w">▲</button><span></span><button data-key="a">◀</button><button data-key="s">▼</button><button data-key="d">▶</button></div><div class="actions"><button data-key="c">Climb</button><button data-key="e">Grab</button><button data-key=" ">Jump</button><button data-key="shift">Run</button><button data-key="q">View ↶</button><button data-key="r">View ↷</button><button data-key="n">Night</button><button data-key="x">Reset</button></div></div><div id="start"><article><div class="eyebrow">MISSION READY ARCADE • EARLY BUILD 0.7.1</div><h1>Trash Panda<br>Small Town Adventures</h1><p>Welcome to Maple Creek. Explore gardens, sneak into a furnished cottage, investigate the diner dumpster and find a way onto the rooftops. No timer. No required route. Just a curious raccoon and a town full of possibilities.</p><p>Desktop and touch controls • Original procedural 3D assets • Compatibility renderer • No internet dependency</p><button id="play" disabled>Loading Maple Creek…</button><p id="boot-status" role="status">Starting game engine. If this message never changes, open the file in a browser that runs JavaScript.</p></article></div><div id="error"></div><script>
+</style></head><body><canvas id="world"></canvas><div id="hud"><h1>TRASH PANDA</h1><small>MAPLE CREEK • EXPLORATION PROTOTYPE</small><div id="stats"></div></div><div id="help">WASD / arrows · move<br>Mouse drag / Q R · camera<br>Shift · run · Space · jump<br>E · interact · C · climb / descend<br>N · day / night · X · reset</div><div id="prompt"></div><div id="toast"></div><canvas id="mini" width="140" height="140"></canvas><div id="touch"><div class="pad"><span></span><button data-key="w">▲</button><span></span><button data-key="a">◀</button><button data-key="s">▼</button><button data-key="d">▶</button></div><div class="actions"><button data-key="c">Climb</button><button data-key="e">Grab</button><button data-key=" ">Jump</button><button data-key="shift">Run</button><button data-key="q">View ↶</button><button data-key="r">View ↷</button><button data-key="n">Night</button><button data-key="x">Reset</button></div></div><div id="start"><article><div class="eyebrow">MISSION READY ARCADE • EARLY BUILD 0.7.2</div><h1>Trash Panda<br>Small Town Adventures</h1><p>Welcome to Maple Creek. Explore gardens, sneak into a furnished cottage, investigate the diner dumpster and find a way onto the rooftops. No timer. No required route. Just a curious raccoon and a town full of possibilities.</p><p>Desktop and touch controls • Original procedural 3D assets • Compatibility renderer • No internet dependency</p><button id="play" disabled>Loading Maple Creek…</button><p id="boot-status" role="status">Starting game engine. If this message never changes, open the file in a browser that runs JavaScript.</p></article></div><div id="error"></div><script>
 'use strict';
 const canvas=document.getElementById('world');let nativeGL=null;try{nativeGL=canvas.getContext('webgl',{antialias:true,alpha:false})}catch(e){};const compat=!nativeGL,ctx=compat?canvas.getContext('2d'):null;let softFaces=[],softVP=null,softSky=null;const gl=nativeGL||new Proxy({}, {get:(_,k)=>k==='getShaderParameter'||k==='getProgramParameter'?()=>true:k==='createBuffer'?()=>({}):()=>0});
 function fatal(e){const b=document.getElementById('boot-status');b.textContent='Game could not start: '+(e.message||e);document.getElementById('start').style.display='flex';document.getElementById('play').disabled=true;}window.addEventListener('error',e=>fatal(e));
@@ -29,15 +29,16 @@ void main(){
   else if(kind<8.5)uv=planar(vLocal,normalize(vLN))*1.25;
   else if(kind<9.5)uv=vP.xz*.45+vec2(uTime*.012,-uTime*.009);
   else if(kind<13.5)uv=planar(vLocal,normalize(vLN));
-  else if(kind<14.5)uv=planar(vLocal,normalize(vLN))*1.6;
+  else if(kind<14.5){if(m>2.15){float cy=m>2.5?.42:.07;uv=vec2(atan(vLocal.y-cy,vLocal.x)/6.283185+.5,vLocal.z*1.65);}else uv=planar(vLocal,normalize(vLN))*1.15;}
   else if(kind<15.5)uv=planar(vLocal,normalize(vLN))*2.;
   else if(kind<16.5)uv=planar(vLocal,normalize(vLN));
   else uv=planar(vLocal,normalize(vLN))*1.1;
   vec4 t=texture2D(uMaterial,uv);
+  if(kind>13.5&&kind<14.5&&m<=2.15){vec3 w=pow(abs(normalize(vLN)),vec3(3.));w/=max(.001,w.x+w.y+w.z);t=texture2D(uMaterial,vLocal.zy*1.15)*w.x+texture2D(uMaterial,vLocal.xz*1.15)*w.y+texture2D(uMaterial,vLocal.xy*1.15)*w.z;}
   // Red encodes bounded tone; green encodes subtle warm/cool variation.
   albedo=clamp(albedo*(.58+t.r*.84)+vec3(.032,.012,-.018)*(t.g-.5),0.,1.);
   if(kind>2.5&&kind<3.5){albedo=mix(albedo,vec3(.68,.64,.57),t.b*.76);}
-  if(kind>13.5&&kind<14.5&&m>2.5){float belly=1.-smoothstep(.22,.48,vLocal.y);albedo=mix(albedo,vec3(.64,.58,.49)*(.69+t.r*.62),belly*.62);}
+  if(kind>13.5&&kind<14.5){rough=.91;specStrength=.018;if(m>2.5){float belly=1.-smoothstep(.22,.48,vLocal.y);albedo=mix(albedo,vec3(.64,.58,.49)*(.79+t.r*.42),belly*.56);}}
   if(kind>8.5&&kind<9.5){wet=1.;rough=.13;specStrength=.45;}
   else if(kind>9.5&&kind<10.5){wet=.78;rough=.14;specStrength=.42;}
   else if(kind>10.5&&kind<11.5){rough=.52;specStrength=.11;}
@@ -107,8 +108,10 @@ function makeMaterialPixels(kind){
   tone=.51+.025*lo;break;
  case 13: // concrete/cement aggregate and gentle discoloration
   tone=.46+.08*lo+.055*mid+.025*fine+(grain>.98?.04:0);warm=.35+.3*lo;break;
- case 14:{ // short, lengthwise guard hairs and underfur, not a high contrast weave
-  let strands=tileNoise(u,v,52,9,kind+6);tone=.37+.21*strands+.09*lo+.025*fine;warm=.25+.50*lo;break;}
+ case 14:{ // layered, irregular directional fibers; no high contrast spikes or weave
+  let drift=.055*(tileNoise(u,v,4,4,kind+9)-.5)+.025*(tileNoise(u,v,9,5,kind+10)-.5);
+  let strand=tileNoise(u+drift,v,59,11,kind+6),under=tileNoise(u+drift*.5,v,26,7,kind+12),guard=tileNoise(u+drift,v,83,17,kind+15);
+  tone=.40+.105*strand+.095*under+.055*lo+.025*guard;warm=.34+.32*lo;break;}
  case 15: // fabric, only on clothes/upholstery
   tone=.47+.065*mid+.025*fine;break;
  case 16: // skin, minimal detail
@@ -486,22 +489,38 @@ function raccoonLoft(profile,segments=20){
   }
   let m=mesh(p,n);m.raccoonFaces=faces;return m
 }
-const raccoonTorso=raccoonLoft([
+// Shape-preserving interpolation rounds the coat without exceeding the anatomy envelope.
+function smoothCoatProfile(rows,sub=3){
+ const out=[];
+ for(let i=0;i<rows.length-1;i++){
+  const a=rows[i],b=rows[i+1],lo=rows[Math.max(0,i-1)],hi=rows[Math.min(rows.length-1,i+2)],span=b[0]-a[0];
+  for(let j=0;j<sub;j++){const t=j/sub,t2=t*t,t3=t2*t;
+   const row=[a[0]+span*t];
+   for(let k=1;k<4;k++){
+    const slope=(b[k]-a[k])/span;
+    let s0=(b[k]-lo[k])/(b[0]-lo[0]),s1=(hi[k]-a[k])/(hi[0]-a[0]);
+    if(slope===0){s0=0;s1=0}else{s0=Math.sign(s0)===Math.sign(slope)?Math.sign(slope)*Math.min(Math.abs(s0),3*Math.abs(slope)):0;s1=Math.sign(s1)===Math.sign(slope)?Math.sign(slope)*Math.min(Math.abs(s1),3*Math.abs(slope)):0;}
+    const v=(2*t3-3*t2+1)*a[k]+(t3-2*t2+t)*span*s0+(-2*t3+3*t2)*b[k]+(t3-t2)*span*s1;
+    row.push(Math.max(Math.min(a[k],b[k]),Math.min(Math.max(a[k],b[k]),v)));
+   }out.push(row);
+  }
+ }out.push(rows[rows.length-1]);return out;
+}
+const raccoonTorso=raccoonLoft(smoothCoatProfile([
  [-.47,.365,.008,.008],[-.43,.405,.15,.15],[-.34,.435,.225,.212],
  [-.20,.43,.247,.229],[-.04,.415,.226,.213],[.10,.428,.205,.199],
  [.24,.465,.195,.185],[.34,.48,.157,.143],[.40,.48,.075,.085],[.43,.48,.008,.008]
-],24);
+]),32);
 // Tail has five dark bands including the tip; adjoining strips share the same cross section.
-const tailProfile=[[-.69,.00,.003,.003],[-.665,.004,.047,.046],[-.61,.012,.083,.079],
+const tailProfile=smoothCoatProfile([[-.69,.00,.003,.003],[-.665,.004,.047,.046],[-.61,.012,.083,.079],
  [-.54,.026,.106,.101],[-.47,.045,.115,.11],[-.40,.065,.118,.112],
  [-.33,.084,.112,.108],[-.26,.10,.102,.099],[-.19,.112,.090,.087],
- [-.12,.116,.075,.071],[-.055,.108,.064,.06],[0,.10,.057,.055]];
+ [-.12,.116,.075,.071],[-.055,.108,.064,.06],[0,.10,.057,.055]],2);
 function tailAt(z){for(let i=1;i<tailProfile.length;i++){let a=tailProfile[i-1],b=tailProfile[i];if(z<=b[0]+1e-8){let t=(z-a[0])/(b[0]-a[0]);return a.map((v,j)=>v+(b[j]-v)*t)}}return tailProfile[tailProfile.length-1]}
 const tailBands=Array.from({length:9},(_,i)=>{let a=-.69+i*.69/9,b=-.69+(i+1)*.69/9;
  let rows=[tailAt(a),...tailProfile.filter(r=>r[0]>a+1e-7&&r[0]<b-1e-7),tailAt(b)];
- return raccoonLoft(rows,18)});
-function coatLocks(profile,count,seed){let faces=[[],[],[]],r=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296};for(let j=0;j<count;j++){let i=1+Math.floor(r()*(profile.length-3)),a=profile[i],b=profile[i+1],u=r(),q=a.map((v,k)=>v+(b[k]-v)*u),angle=r()*Math.PI*2;let [z,y,rx,ry]=q,cs=Math.cos(angle),sn=Math.sin(angle),len=.025+r()*.039,w=.006+r()*.006;let p=[rx*cs,y+ry*sn,z],tip=[p[0]+cs*len*.42,p[1]+sn*len*.42,z-len],v=[-sn*w,cs*w,0],left=p.map((x,k)=>x+v[k]),right=p.map((x,k)=>x-v[k]);faces[j%3].push([left,right,tip],[right,left,tip])}return faces.map(fs=>{let m=poly(fs);m.raccoonFaces=fs;return m})}
-const bodyLocks=coatLocks([[-.44,.405,.15,.15],[-.34,.435,.225,.212],[-.20,.43,.247,.229],[-.04,.415,.226,.213],[.10,.428,.205,.199],[.24,.465,.195,.185],[.34,.48,.157,.143]],420,113);
+ return raccoonLoft(rows,24)});
+// Coat detail stays on the continuous skin surface; no protruding triangle locks.
 const pizzaShape=(()=>{let p=[[-.10,-.06,-.016],[.10,-.06,-.016],[0,.12,-.016]],q=p.map(v=>[v[0],v[1],.016]);let fs=[p.slice().reverse(),q,[p[0],q[0],q[1],p[1]],[p[1],q[1],q[2],p[2]],[p[2],q[2],q[0],p[0]]];let m=poly(fs);m.raccoonFaces=fs;return m})();
 let raccoonAnim={x:player.x,z:player.z,clock:0,gait:0,phase:0,tilt:0,heading:player.heading,land:0,air:false};
 // All eating joints and the held object use an upright, ground-aligned frame.
@@ -551,7 +570,7 @@ function raccoon(){
  const locomotionRoot=mul(base,mul(T(0,bob+breath-land+(p.climb?.18:0),-.15),mul(RX(v.tilt),T(0,0,.15))));const rig=feedingRig(pose,.055*Math.sin(clock*1.6)*(1-g),.055*Math.sin(clock*2.1)*(1-g));const root=mul(locomotionRoot,rig.torso);
  const a=(x,y,z,sx,sy,sz,c,ry=0,rz=0,rx=0,tex=2,parent=root)=>dynamic(ball,x,y,z,sx,sy,sz,c,parent,ry,rz,rx,tex);
  // Dorsal coat and lighter throat/belly; anatomy is a single continuous trunk mesh.
- dynamic(raccoonTorso,0,0,0,1,1,1,'82796f',root,0,0,0,3);if(!compat)for(let k=0;k<3;k++)dynamic(bodyLocks[k],0,0,0,1,1,1,['85796b','a39784','625a51'][k],root,0,0,0,0);
+ dynamic(raccoonTorso,0,0,0,1,1,1,'82796f',root,0,0,0,3);
  a(0,.315,.17,.29,.22,.38,'9b8d79',0,0,-.13);
  const head=mul(locomotionRoot,rig.headLocal);
  // Skull, cheeks, white brow, pointed muzzle and a black nose.
@@ -612,7 +631,7 @@ function raccoon(){
  for(let s of [-1,1]){limb(s,true);limb(s,false)}
  if(p.action&&pose.hold>.05&&pose.remaining>0){let size=(.40+.60*pose.remaining)*pose.hold;let item=mul(locomotionRoot,mul(T(...rig.center),mul(RX(-.20+pose.chew*.10),S(size,size,size))));if(p.action.kind==='pizza slice'){dynamic(pizzaShape,0,0,0,1,1,1,'cf9652',item,0,0,0,0);dynamic(pizzaShape,0,.006,.019,.88,.87,.52,'ebbb61',item,0,0,0,0);dynamic(ball,0,-.053,.014,.205,.036,.044,'b97a3d',item,0,0,0,0);for(const [x,y] of [[-.042,-.023],[.035,-.016],[0,.052]])dynamic(ball,x,y,.03,.040,.040,.009,'a44935',item,0,0,0,0);}else if(p.action.kind==='sandwich'){for(let k=0;k<3;k++)dynamic(ball,0,(k-1)*.030,0,.15,.034,.13,['c89250','60833f','dfad67'][k],item,0,0,0,0);}else{dynamic(cyl,0,0,0,.105,.14,.105,'ae463d',item,0,0,.2,mat.plastic);dynamic(cyl,0,.073,0,.11,.018,.11,'e3ddd2',item,0,0,.2,0);}}
  let tail=mul(locomotionRoot,mul(T(0,.235,-.40),mul(RY(.11*Math.sin(clock*2.5)+.14*Math.sin(phase)*g),RX(-.14+.06*Math.cos(phase)*g))));
- for(let j=0;j<tailBands.length;j++)dynamic(tailBands[j],0,0,0,1,1,1,j%2?'ad9c83':'423a35',tail,0,0,0,2);
+ for(let j=0;j<tailBands.length;j++)dynamic(tailBands[j],0,0,0,1,1,1,j%2?'ad9c83':'423a35',tail,0,0,0,2.4);
 }
 function humanShell(profile){let faces=[];const ring=(i,j)=>{let [y,w,d]=profile[i],t=j*Math.PI/8;return [Math.cos(t)*w,y,Math.sin(t)*d]};for(let i=0;i<profile.length-1;i++)for(let j=0;j<16;j++)faces.push([ring(i,j),ring(i+1,j),ring(i+1,j+1),ring(i,j+1)]);let m=poly(faces);m.raccoonFaces=faces;return m}
 const humanShirt=humanShell([[.91,.126,.09],[.98,.14,.105],[1.08,.132,.10],[1.21,.165,.112],[1.34,.198,.10],[1.40,.156,.086],[1.43,.061,.059]]);
