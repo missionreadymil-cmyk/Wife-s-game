@@ -1,6 +1,6 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><title>Trash Panda — Small Town Adventures</title><style>
 *{box-sizing:border-box}body{margin:0;background:#131c26;color:#fff;font:14px system-ui,sans-serif;overflow:hidden;touch-action:none}canvas{width:100vw;height:100dvh;display:block}#hud{position:absolute;top:15px;left:15px;pointer-events:none;text-shadow:0 2px 5px #000}#hud h1{margin:0;font-size:21px;letter-spacing:1px}#hud small{color:#f8d59b}#stats{margin-top:9px;background:#17262bba;padding:9px 12px;border-radius:10px;line-height:1.6}#prompt{position:absolute;bottom:19%;left:50%;transform:translateX(-50%);max-width:85%;text-align:center;background:#152126e8;padding:10px 18px;border-radius:12px;pointer-events:none}#toast{position:absolute;top:18%;left:50%;transform:translateX(-50%);text-align:center;background:#17262bd9;border-radius:10px;padding:10px 16px;opacity:0;transition:opacity .2s;pointer-events:none}#help{position:absolute;right:14px;top:14px;text-align:right;text-shadow:0 1px 5px black;font-size:12px;line-height:1.6}#touch{display:none;position:absolute;inset:auto 0 14px;justify-content:space-between;padding:0 16px;align-items:end;pointer-events:none}.pad{display:grid;grid-template-columns:repeat(3,45px);gap:4px;pointer-events:auto}.actions{display:grid;grid-template-columns:repeat(2,65px);gap:6px;pointer-events:auto}button{color:white;background:#17262bcc;border:1px solid #ffffff70;border-radius:11px;min-height:45px;font-weight:600;touch-action:none}button:active{background:#c98b48}#start{position:absolute;inset:0;background:linear-gradient(110deg,#11212bed,#11212b77);display:flex;align-items:center;padding:7vw;z-index:10}#start article{max-width:530px}#start h1{font-size:clamp(36px,7vw,78px);line-height:.95;margin:12px 0;color:#ffdda4}#start p{line-height:1.6;color:#e0e9e8}#start button{background:#eead61;color:#17252b;padding:12px 30px;border:0;font-size:18px}#start .eyebrow{letter-spacing:3px;font-size:12px}#mini{position:absolute;right:15px;bottom:18px;width:112px;height:112px;background:#10211ec9;border:1px solid #ffffff70;border-radius:50%;pointer-events:none}#error{position:absolute;inset:20%;background:#17262b;padding:30px;display:none;z-index:20}@media(pointer:coarse),(max-width:900px){#touch{display:flex}#help{display:none}#mini{bottom:170px;width:76px;height:76px}#prompt{bottom:145px}#hud h1{font-size:16px}#stats{font-size:12px}}
-</style></head><body><canvas id="world"></canvas><div id="hud"><h1>TRASH PANDA</h1><small>MAPLE CREEK • EXPLORATION PROTOTYPE</small><div id="stats"></div></div><div id="help">WASD / arrows · move<br>Mouse drag / Q R · camera<br>Shift · run · Space · jump<br>E · interact · C · climb / descend<br>N · day / night · X · reset</div><div id="prompt"></div><div id="toast"></div><canvas id="mini" width="140" height="140"></canvas><div id="touch"><div class="pad"><span></span><button data-key="w">▲</button><span></span><button data-key="a">◀</button><button data-key="s">▼</button><button data-key="d">▶</button></div><div class="actions"><button data-key="c">Climb</button><button data-key="e">Grab</button><button data-key=" ">Jump</button><button data-key="shift">Run</button><button data-key="q">View ↶</button><button data-key="r">View ↷</button><button data-key="n">Night</button><button data-key="x">Reset</button></div></div><div id="start"><article><div class="eyebrow">MISSION READY ARCADE • EARLY BUILD 0.3.0</div><h1>Trash Panda<br>Small Town Adventures</h1><p>Welcome to Maple Creek. Explore gardens, sneak into a furnished cottage, investigate the diner dumpster and find a way onto the rooftops. No timer. No required route. Just a curious raccoon and a town full of possibilities.</p><p>Desktop and touch controls • Original procedural 3D assets • Compatibility renderer • No internet dependency</p><button id="play" disabled>Loading Maple Creek…</button><p id="boot-status" role="status">Starting game engine. If this message never changes, open the file in a browser that runs JavaScript.</p></article></div><div id="error"></div><script>
+</style></head><body><canvas id="world"></canvas><div id="hud"><h1>TRASH PANDA</h1><small>MAPLE CREEK • EXPLORATION PROTOTYPE</small><div id="stats"></div></div><div id="help">WASD / arrows · move<br>Mouse drag / Q R · camera<br>Shift · run · Space · jump<br>E · interact · C · climb / descend<br>N · day / night · X · reset</div><div id="prompt"></div><div id="toast"></div><canvas id="mini" width="140" height="140"></canvas><div id="touch"><div class="pad"><span></span><button data-key="w">▲</button><span></span><button data-key="a">◀</button><button data-key="s">▼</button><button data-key="d">▶</button></div><div class="actions"><button data-key="c">Climb</button><button data-key="e">Grab</button><button data-key=" ">Jump</button><button data-key="shift">Run</button><button data-key="q">View ↶</button><button data-key="r">View ↷</button><button data-key="n">Night</button><button data-key="x">Reset</button></div></div><div id="start"><article><div class="eyebrow">MISSION READY ARCADE • EARLY BUILD 0.4.0</div><h1>Trash Panda<br>Small Town Adventures</h1><p>Welcome to Maple Creek. Explore gardens, sneak into a furnished cottage, investigate the diner dumpster and find a way onto the rooftops. No timer. No required route. Just a curious raccoon and a town full of possibilities.</p><p>Desktop and touch controls • Original procedural 3D assets • Compatibility renderer • No internet dependency</p><button id="play" disabled>Loading Maple Creek…</button><p id="boot-status" role="status">Starting game engine. If this message never changes, open the file in a browser that runs JavaScript.</p></article></div><div id="error"></div><script>
 'use strict';
 const canvas=document.getElementById('world');let nativeGL=null;try{nativeGL=canvas.getContext('webgl',{antialias:true,alpha:false})}catch(e){};const compat=!nativeGL,ctx=compat?canvas.getContext('2d'):null;let softFaces=[],softVP=null,softSky=null;const gl=nativeGL||new Proxy({}, {get:(_,k)=>k==='getShaderParameter'||k==='getProgramParameter'?()=>true:k==='createBuffer'?()=>({}):()=>0});
 function fatal(e){const b=document.getElementById('boot-status');b.textContent='Game could not start: '+(e.message||e);document.getElementById('start').style.display='flex';document.getElementById('play').disabled=true;}window.addEventListener('error',e=>fatal(e));
@@ -31,11 +31,47 @@ const v=(x,y,z)=>[x,y,z], a=v(-.5,-.5,-.5),b=v(.5,-.5,-.5),c=v(.5,.5,-.5),d=v(-.
 function sphere(){let p=[],n=[];const pt=(i,j)=>[Math.sin(i*Math.PI/12)*Math.cos(j*Math.PI/10),Math.cos(i*Math.PI/12),Math.sin(i*Math.PI/12)*Math.sin(j*Math.PI/10)];for(let i=0;i<12;i++)for(let j=0;j<20;j++){for(let q of [pt(i,j),pt(i+1,j),pt(i+1,j+1),pt(i,j),pt(i+1,j+1),pt(i,j+1)]){p.push(...q.map(x=>x*.5));n.push(...q)}}return mesh(p,n)}const ball=sphere();function cylinder(){let faces=[],N=12;for(let i=0;i<N;i++){let t=i*2*Math.PI/N,u=(i+1)*2*Math.PI/N,p=[.5*Math.cos(t),-.5,.5*Math.sin(t)],q=[.5*Math.cos(u),-.5,.5*Math.sin(u)],r=[q[0],.5,q[2]],s=[p[0],.5,p[2]];faces.push([p,s,r,q],[[0,-.5,0],p,q],[[0,.5,0],r,s])}return poly(faces)}const cyl=cylinder();
 let seed=714;const rand=()=>((seed=(seed*1664525+1013904223)>>>0)/4294967296);const col=h=>[parseInt(h.slice(0,2),16)/255,parseInt(h.slice(2,4),16)/255,parseInt(h.slice(4,6),16)/255];let scene=[],solids=[],surfaces=[],targets=[],props=[],people=[],food=0,chaos=0,discover=new Set(),night=0;const colorCache={};function obj(shape,x,y,z,sx,sy,sz,hex,ry=0,tex=.12,rz=0,rx=0,glow=0){let o={shape,x,y,z,sx,sy,sz,hex,ry,rz,rx,tex,glow};scene.push(o);return o}function draw(o,parent=null){let m=mul(T(o.x,o.y,o.z),mul(RY(o.ry||0),mul(RX(o.rx||0),mul(RZ(o.rz||0),S(o.sx,o.sy,o.sz)))));if(parent)m=mul(parent,m);if(compat){softDraw(o,m);return;}gl.uniformMatrix4fv(U.uM,false,m);gl.uniform3fv(U.uColor,colorCache[o.hex]||(colorCache[o.hex]=col(o.hex)));gl.uniform1f(U.uTex,o.tex||0);gl.uniform1f(U.uGlow,o.glow||0);gl.bindBuffer(gl.ARRAY_BUFFER,o.shape.b);gl.enableVertexAttribArray(A.aP);gl.enableVertexAttribArray(A.aN);gl.vertexAttribPointer(A.aP,3,gl.FLOAT,false,24,0);gl.vertexAttribPointer(A.aN,3,gl.FLOAT,false,24,12);gl.drawArrays(gl.TRIANGLES,0,o.shape.count)}
 const box=(...args)=>obj(cube,...args), orb=(...args)=>obj(ball,...args), tube=(...args)=>obj(cyl,...args);function solid(x,z,w,d,h,y=0){solids.push({x,z,w,d,h,y});}function platform(x,z,w,d,y){surfaces.push({x,z,w,d,y});}function target(x,z,y,name,type,extra={}){targets.push({x,z,y,name,type,...extra});}function block(x,y,z,w,h,d,c){box(x,y+h/2,z,w,h,d,c);solid(x,z,w,d,h,y);platform(x,z,w,d,y+h)}
-// Town road grid, curbs, road paint and lawns.
-box(0,-.14,0,110,.25,105,'70934c',0,.3);box(0,.015,0,94,.035,10,'41474b',0,.24);box(0,.02,0,9,.04,96,'42494d',0,.24);for(let i=-42;i<45;i+=5){if(Math.abs(i)>7){box(i,.045,0,2.3,.016,.11,'e1b75d');box(0,.047,i,.11,.016,2.3,'e1b75d')}}for(let s of [-1,1]){box(0,.12,s*6.2,94,.22,2.15,'b8b7ad',0,.2);box(s*5.6,.12,0,2.15,.22,96,'b8b7ad',0,.2);for(let i=-44;i<45;i+=3.2){box(i,.235,s*6.2,.03,.015,2.1,'8b8d85');box(s*5.6,.235,i,2.1,.015,.03,'8b8d85')}}
-for(let i=0;i<7;i++){box(-4+i*1.15,.055,6.4,.55,.015,2,'e7e1cd');box(6.4,.055,-4+i*1.15,2,.015,.55,'e7e1cd')}
-function tree(x,z,h=5){tube(x,h*.34,z,.62,h*.68,.62,'6d5035',0,.34);solid(x,z,.62,.62,h*.65);for(let k=0;k<5;k++){let an=k*2.4;orb(x+Math.cos(an)*h*.17,h*.69+rand()*h*.22,z+Math.sin(an)*h*.17,h*.65,h*.58,h*.63,['457d3b','538e43','659d47'][k%3],0,.28)}target(x,z,h*.64,'tree','climb',{landing:[x+.46,z],reach:1.55});platform(x+.46,z,.85,.9,h*.64)}
-function shrub(x,z){for(let j=0;j<4;j++)orb(x+(rand()-.5)*.8,.35+rand()*.25,z+(rand()-.5)*.65,.7,.75,.75,'4d7439',0,.25);solid(x,z,1.1,.8,.55)}
+// Continuous town grade: no crossing sidewalk slabs through the roadway.
+// All curb elevations are shared between rendering and character physics.
+const gradeSurfaces=[];
+function gradeSlab(x,z,w,d,top,hex,tex){box(x,(top-.03)/2,z,w,top+.03,d,hex,0,tex);gradeSurfaces.push({x,z,w,d,y:top});}
+function gradeAt(x,z){let y=0;for(const g of gradeSurfaces)if(Math.abs(x-g.x)<=g.w/2+1e-6&&Math.abs(z-g.z)<=g.d/2+1e-6)y=Math.max(y,g.y);return y}
+box(0,-.125,0,110,.25,105,'70934c',0,.3);
+gradeSlab(0,0,94,10,.035,'41474b',-.0-2);
+gradeSlab(0,0,9,96,.035,'41474b',-2);
+// Sidewalks terminate at crossings, with a flush road crossing between them.
+for(let s of [-1,1]){
+ for(let k of [-1,1]){
+  gradeSlab(k*26.8,s*6.15,40.4,2.30,.19,'b8b7ad',-13);
+  gradeSlab(s*5.65,k*27.3,2.30,41.4,.19,'b8b7ad',-13);
+  for(let i=9;i<46;i+=3.2){
+   box(k*i,.192,s*6.15,.022,.005,2.28,'8b8d85');
+   box(s*5.65,.192,k*i,2.28,.005,.022,'8b8d85');
+  }
+ }
+}
+for(let i=-42;i<45;i+=5)if(Math.abs(i)>8){box(i,.039,0,2.3,.007,.11,'e1b75d');box(0,.039,i,.11,.007,2.3,'e1b75d')}
+for(let s of [-1,1])for(let i=0;i<7;i++){
+ box(-3.9+i*1.25,.041,s*6.0,.54,.008,1.4,'e7e1cd');
+ box(s*5.55,.041,-4.3+i*1.4,1.2,.008,.55,'e7e1cd');
+}
+// Short continuous curb-side margins; no raised paint or isolated patches.
+const shrubs=[],plantParts=[],treeBodies=[];
+function plantRegister(o,kind,anchor){o.plantKind=kind;o.plantAnchor=anchor;o.rest={x:o.x,y:o.y,z:o.z,rx:o.rx||0,rz:o.rz||0,ry:o.ry||0};plantParts.push(o);return o}
+
+function tree(x,z,h=5){tube(x,h*.34,z,.62,h*.68,.62,'6d5035',0,.34);solid(x,z,.62,.62,h*.65);treeBodies.push({x,z,r:.31,h});solids[solids.length-1].round=true;for(let k=0;k<5;k++){let an=k*2.4;plantRegister(orb(x+Math.cos(an)*h*.17,h*.69+rand()*h*.22,z+Math.sin(an)*h*.17,h*.65,h*.58,h*.63,['457d3b','538e43','659d47'][k%3],0,.28),'tree',{x,z})}target(x,z,h*.64,'tree','climb',{landing:[x+.46,z],reach:1.55});platform(x+.46,z,.85,.9,h*.64)}
+// Branch sprays have individual pointed leaf silhouettes and a stable woody center.
+const leafSpray=(()=>{let faces=[];for(let i=0;i<9;i++){let a=i*2.399, y=-.35+i*.085,dx=Math.cos(a),dz=Math.sin(a),l=.30-(i/9)*.12,w=.12;
+ let p=[dx*.04,y,dz*.04],tip=[dx*l,y+.14,dz*l],mid=[dx*l*.60,y+.10,dz*l*.60],left=[mid[0]-dz*w,mid[1],mid[2]+dx*w],right=[mid[0]+dz*w,mid[1],mid[2]-dx*w];
+ faces.push([p,left,tip],[p,tip,right],[tip,left,p],[right,tip,p]);}let m=poly(faces);m.raccoonFaces=faces;return m})();
+function shrub(x,z){
+ const s={x,z,r:.40,h:.66};shrubs.push(s);
+ for(let j=0;j<4;j++){let xx=x+(rand()-.5)*.8,yy=.35+rand()*.25,zz=z+(rand()-.5)*.65;
+ let core=orb(xx,yy*.8,zz,.45,.46,.49,'4d7439',0,.25);plantRegister(core,'shrub',s);}
+ for(let j=0;j<12;j++){let a=j*2.399,r=.18+.25*(j%3)/2,y=.29+.32*(j%4)/3;
+ let o=obj(leafSpray,x+Math.cos(a)*r,y,z+Math.sin(a)*r,1.0,.83,1.0,['64864a','7d9956','476d38','577b3e'][j%4],a,-8,.23*Math.sin(a),.12);o.detailRange=25;plantRegister(o,'shrub',s);}
+}
+
 function fence(x,z,w){for(let i=0;i<=w;i+=.62){box(x-w/2+i,.65,z,.13,1.3,.13,'aa8b61');box(x-w/2+i,1.31,z,.16,.11,.16,'c0a07a')}for(let y of [.38,.97])box(x,y,z,w,.12,.09,'ad906e');solid(x,z,w,.14,1.3);platform(x,z,w,.28,1.3);target(x,z,1.3,'garden fence','climb',{reach:2.7})}
 function windowAt(x,y,z){box(x,y,z,1.32,1.28,.12,'e8e1d1');box(x,y,z+.071,1.07,1.05,.025,'6f9eae',0,.05,0,0,.1);box(x,y,z+.1,.065,1.05,.04,'f1e7d2');box(x,y,z+.1,1.08,.065,.04,'f1e7d2');box(x,y-.68,z+.12,1.48,.12,.22,'d9d5c8')}
 function house(x,z,color,open=false){let w=8,d=7,h=3.4,front=z+d/2;box(x,.16,z,w+.35,.32,d+.35,'a9a7a0');let wall=.23;block(x-w/2+wall/2,.32,z,wall,h,d,color);block(x+w/2-wall/2,.32,z,wall,h,d,color);block(x,.32,z-d/2+wall/2,w,h,wall,color);if(open){for(let s of [-1,1])block(x+s*2.35,.32,front-.12,3.3,h,wall,color);block(x,2.6,front-.12,1.4,1.12,wall,color);box(x-.72,1.38,front+.03,.1,2.16,.13,'f2e6ce');box(x+.72,1.38,front+.03,.1,2.16,.13,'f2e6ce');box(x+.94,1.37,front+.58,.11,2.1,1.31,'78503c',0);box(x+.94,1.3,front+1.12,.12,.09,.1,'d6b56e');}else{block(x,.32,front-.12,w,h,wall,color);box(x,1.48,front,.99,2.22,.12,'814f3e');box(x+.36,1.4,front+.08,.08,.08,.08,'cfb071')}
@@ -47,8 +83,65 @@ block(18,0,18,12,3.6,9,'b78c70');box(18,3.7,18,12.5,.25,9.5,'5a6666');for(let j=
 // Park and pond with path and benches.
 box(-19,.05,12,15,.09,7,'8caa55');orb(-19,.075,12,8,.08,4.6,'6896a1',0,.14,0,0,.15);orb(-19,.065,12,8.7,.06,5.1,'c7c0a2');for(let j=0;j<3;j++){let x=-25+j*5;box(x,.52,8.8,1.85,.16,.55,'865b3c');box(x,.95,8.53,1.85,.68,.13,'865b3c');for(let s of [-1,1])box(x+s*.63,.25,8.8,.12,.5,.4,'343d3d');solid(x,8.8,1.85,.55,.62);target(x,8.8,.63,'park bench','climb',{reach:1.8});platform(x,8.8,1.85,.55,.6)}target(-19,12,0,'Maple Creek Park','visit',{reach:4});
 for(let j=0;j<36;j++){let x=(rand()-.5)*88,z=(rand()-.5)*85;if(Math.abs(x)<8||Math.abs(z)<8||solids.some(o=>Math.abs(x-o.x)<o.w/2+2&&Math.abs(z-o.z)<o.d/2+2))continue;if(j%3===0)shrub(x,z);else tree(x,z,4.3+rand()*2.4)}tree(-10,-13,5.6);tree(-25,11,5.3);tree(8,14,5.8);for(let i=-38;i<40;i+=12){for(let s of [-1,1]){tube(i,1.9,s*7,.11,3.8,.11,'4f585a');box(i,.08,s*7,.4,.16,.4,'646b6a');box(i,3.78,s*6.75,.52,.13,.5,'414e51');obj(ball,i,3.65,s*6.75,.37,.12,.37,'f8e3ad',0,.02,0,0,.65)}}
-function car(x,z,hex){box(x,.56,z,1.75,.73,3.65,hex,0,.08);box(x,1.12,z-.25,1.45,.64,1.8,hex);box(x,1.12,z+.68,1.37,.43,.06,'617e87',0,.06,0,0,.08);for(let s of [-1,1]){box(x+s*.735,1.12,z-.27,.04,.42,1.53,'627b86');for(let k of [-1,1])tube(x+s*.89,.34,z+k*1.15,.65,.28,.65,'252c2d',0,.08,Math.PI/2);box(x+s*.56,.65,z+1.84,.43,.2,.04,'f2dcb1',0,.02,0,0,.2)}solid(x,z,1.85,3.7,1.4);platform(x,z,1.4,1.8,1.44);target(x,z,1.44,'parked car','climb',{reach:2.5})}car(-12,3,'8e443d');car(26,26,'4a7390');car(32,25,'ded6c0');car(3,-18,'6f8065');
-
+// Cars have a continuous shaped body, separate glazed cabin, four aligned wheels.
+// These are low-poly original vehicle forms, not licensed production models.
+const vehicles=[],traffic=[];
+const bodyMesh=raccoonLoft([[-.50,.01,.006,.005],[-.48,.02,.43,.23],[-.36,.025,.50,.33],[-.08,.04,.50,.38],[.22,.035,.49,.31],[.43,.01,.45,.23],[.50,0,.015,.009]],18);
+const cabinMesh=raccoonLoft([[-.50,-.04,.02,.02],[-.43,-.02,.40,.13],[-.25,.015,.47,.43],[.13,.018,.47,.46],[.32,-.01,.39,.28],[.50,-.06,.015,.01]],16);
+function car(x,z,hex,moving=false,heading=0){
+ const start=scene.length,wheels=[];
+ function o(shape,lx,y,lz,sx,sy,sz,col,tex=-12,ry=0,rz=0,rx=0){let v=obj(shape,lx,y,lz,sx,sy,sz,col,ry,tex,rz,rx);v.local={x:lx,y,z:lz,ry,rz,rx};return v}
+ o(bodyMesh,0,.59,0,1.78,1.02,3.72,hex);
+ o(cabinMesh,0,1.13,-.22,1.48,.72,1.90,'55717e',-10);
+ o(ball,0,1.43,-.25,1.25,.11,1.24,hex,-12);
+ for(let s of [-1,1]){
+  // Pillars, lower sill, mirrors, door seam/handle and lamps.
+  o(cube,s*.70,1.18,-.25,.045,.48,.062,hex,-12,0,0,.03);
+  o(cube,s*.85,.48,0,.055,.15,2.93,'343936',-11);
+  o(cube,s*.89,.87,-.08,.04,.038,.20,'b7b8b1',-12);
+  o(ball,s*.87,1.15,.53,.25,.16,.24,hex);
+  o(ball,s*.55,.69,1.72,.42,.15,.085,'f4e8c4',-11);
+  o(ball,s*.59,.67,-1.72,.32,.14,.085,'a53530',-11);
+  for(let k of [-1,1]){
+   let tire=o(cyl,s*.86,.35,k*1.16,.68,.22,.68,'242829',-11,0,Math.PI/2);
+   let hub=o(cyl,s*.981,.35,k*1.16,.45,.045,.45,'a9aba6',-12,0,Math.PI/2);
+   let cap=o(cyl,s*1.011,.35,k*1.16,.19,.032,.19,'555c5a',-12,0,Math.PI/2);
+   wheels.push(tire,hub,cap);
+  }
+ }
+ o(ball,0,.37,1.78,1.62,.16,.16,'3a403f',-11);o(ball,0,.37,-1.78,1.62,.16,.16,'3a403f',-11);
+ o(cube,0,.53,1.79,.69,.15,.045,'343a39',-12);o(cube,0,.49,-1.87,.30,.13,.035,'dfded1',-11);
+ const parts=scene.slice(start),collider={x,z,w:1.93,d:3.74,h:1.5,y:gradeAt(x,z),vehicle:true},surface={x,z,w:1.35,d:1.62,y:1.49+gradeAt(x,z)};
+ solids.push(collider);surfaces.push(surface);
+ let t={x,z,y:surface.y,name:moving?'moving vehicle':'parked car',type:'climb',reach:2.5};targets.push(t);
+ const v={x,z,heading,parts,wheels,collider,surface,target:t,moving,speed:0,roll:0};vehicles.push(v);if(moving)traffic.push(v);placeVehicle(v);return v
+}
+function placeVehicle(v){
+ let sn=Math.sin(v.heading),cs=Math.cos(v.heading),g=gradeAt(v.x,v.z);
+ for(const o of v.parts){const l=o.local;o.x=v.x+l.x*cs+l.z*sn;o.z=v.z-l.x*sn+l.z*cs;o.y=l.y+g;o.ry=l.ry+v.heading;o.rx=l.rx;o.rz=l.rz;if(o.shape===cyl&&v.wheels.includes(o))o.rx=v.roll;}
+ Object.assign(v.collider,{x:v.x,z:v.z,y:g,w:Math.abs(cs)*1.93+Math.abs(sn)*3.74,d:Math.abs(cs)*3.74+Math.abs(sn)*1.93});
+ Object.assign(v.surface,{x:v.x,z:v.z,y:g+1.49,w:Math.abs(cs)*1.35+Math.abs(sn)*1.62,d:Math.abs(cs)*1.62+Math.abs(sn)*1.35});
+ Object.assign(v.target,{x:v.x,z:v.z,y:v.surface.y});
+}
+car(-12,3,'8e443d');car(26,26,'4a7390');car(32,25,'ded6c0');car(3,-18,'6f8065');
+car(-40,-2.45,'7b8b93',true,Math.PI/2);car(39,2.35,'b49b77',true,-Math.PI/2);
+function updateTraffic(dt){
+ for(const v of traffic){
+  let dir=Math.sin(v.heading),old=v.x,front=v.x+dir*2.05,brake=false;
+  // Cars stop for the player/pedestrians and parked vehicles within a braking corridor.
+  if(player.y<v.collider.y+1.15&&Math.abs(player.z-v.z)<1.35&&(player.x-front)*dir>-.45&&(player.x-front)*dir<6)brake=true;
+  for(const p of people)if(Math.abs(p.z-v.z)<1.25&&(p.x-front)*dir>-.2&&(p.x-front)*dir<4.5)brake=true;
+  for(const o of vehicles)if(o!==v&&Math.abs(o.z-v.z)<1.95&&(o.x-front)*dir>-.1&&(o.x-front)*dir<5.2)brake=true;
+  v.speed=Math.max(0,Math.min(4.2,v.speed+(brake?-7:2.2)*dt));let nx=v.x+dir*v.speed*dt;
+  if(v.speed>0&&solids.some(o=>o!==v.collider&&o.vehicle&&Math.abs(nx-o.x)<(v.collider.w+o.w)/2+.14&&Math.abs(v.z-o.z)<(v.collider.d+o.d)/2+.1)){nx=v.x;v.speed=0;}
+  // Loop beyond the playable boundary; no in-view teleport at the road end.
+  let wrapped=false;if(nx>50||nx< -50){nx=dir>0?-50:50;wrapped=true}
+  if(player.climb&&player.climb.to&&Math.hypot(player.climb.to[0]-old,player.climb.to[2]-v.z)<1.2&&!wrapped){player.climb.to[0]+=nx-old;}
+  if(!player.climb&&Math.abs(player.y-v.surface.y)<.11&&Math.abs(player.x-old)<v.surface.w/2&&Math.abs(player.z-v.z)<v.surface.d/2&&!wrapped)player.x+=nx-old;
+  v.x=nx;v.roll+=v.speed*dt/.34;placeVehicle(v);
+ }
+}
+// Preserve the material/art pass from v0.3.0, now shared with revised geometry.
 // v0.3.0 Maple Creek art pass. Environment detail has its own deterministic stream.
 const mat={grass:-1,asphalt:-2,brick:-3,wood:-4,siding:-5,roof:-6,bark:-7,leaf:-8,water:-9,glass:-10,plastic:-11,metal:-12,concrete:-13};
 let artSeed=90518;function artRand(){artSeed=(artSeed*1664525+1013904223)>>>0;return artSeed/4294967296}
@@ -151,28 +244,15 @@ const trunks=scene.slice(0,oldCount).filter(o=>o.hex==='6d5035');
 function branch(x,y,z,dx,dy,dz,diam){let len=Math.hypot(dx,dy,dz),az=Math.atan2(dx,dz),tilt=Math.atan2(Math.hypot(dx,dz),dy);dc(x+dx/2,y+dy/2,z+dz/2,diam,len,diam,'786047',mat.bark,az,0,tilt,28)}
 for(const t of trunks){
  let x=t.x,z=t.z,h=t.sy/.68;
- for(let j=0;j<3;j++){let ang=j*2.094+artRand()*.3,dx=Math.cos(ang)*h*.18,dz=Math.sin(ang)*h*.18;branch(x,h*.39,z,dx,h*.23,dz,.21);for(let k=0;k<3;k++){let a=ang+k*1.4,scale=.85+artRand()*.44;ds(x+dx+Math.cos(a)*h*.11,h*(.66+artRand()*.20),z+dz+Math.sin(a)*h*.11,h*.29*scale,h*.23*scale,h*.26*scale,['53763a','668743','426c36'][(j+k)%3],mat.leaf,artRand()*3,0,0,32)}}
+ for(let j=0;j<3;j++){let ang=j*2.094+artRand()*.3,dx=Math.cos(ang)*h*.18,dz=Math.sin(ang)*h*.18;branch(x,h*.39,z,dx,h*.23,dz,.21);for(let k=0;k<3;k++){let a=ang+k*1.4,scale=.85+artRand()*.44;plantRegister(ds(x+dx+Math.cos(a)*h*.11,h*(.66+artRand()*.20),z+dz+Math.sin(a)*h*.11,h*.29*scale,h*.23*scale,h*.26*scale,['53763a','668743','426c36'][(j+k)%3],mat.leaf,artRand()*3,0,0,32),'tree',{x,z})}}
  for(let j=0;j<4;j++){let a=j*Math.PI/2+.32;branch(x,.12,z,Math.cos(a)*.39,-.065,Math.sin(a)*.39,.12)}
-}
-// Parked cars: lower the visual blockiness with rounded panels, wheel hubs and trim.
-for(const [x,z,hex] of [[-12,3,'8e443d'],[26,26,'4a7390'],[32,25,'ded6c0'],[3,-18,'6f8065']]){
- for(const o of scene)if(o.hex===hex&&Math.abs(o.x-x)<1&&Math.abs(o.z-z)<2)o.tex=mat.metal;
- for(const s of [-1,1]){
-  db(x+s*.88,.48,z,.06,.14,3.06,'3e4341',mat.plastic);
-  db(x+s*.75,1.04,z+.25,.045,.035,.25,'c7c6bd',mat.metal);
-  ds(x+s*.84,1.1,z+.58,.23,.15,.24,hex,mat.metal);
-  for(const k of [-1,1]){dc(x+s*.96,.34,z+k*1.15,.43,.07,.43,'a2a7a5',mat.metal,0,Math.PI/2);dc(x+s*1.01,.34,z+k*1.15,.19,.035,.19,'545957',mat.metal,0,Math.PI/2);}
-  db(x+s*.55,.61,z-1.85,.42,.16,.06,'852d28',mat.plastic);
- }
- db(x,.32,z+1.86,1.63,.17,.09,'464946',mat.plastic);db(x,.32,z-1.86,1.63,.17,.09,'464946',mat.plastic);
- db(x,.49,z+1.86,.61,.17,.045,'393d3c',mat.metal);db(x,.48,z-1.92,.30,.15,.025,'dedbd0',mat.plastic);
 }
 // Ground-scale detail only near the player: irregular grass, leaves and driveway seams.
 // Small clusters are geometry, not a dense field of individual blades.
 for(let j=0;j<112;j++){
  let x=(artRand()-.5)*91,z=(artRand()-.5)*91;
  if(Math.abs(x)<8||Math.abs(z)<8||solids.some(o=>Math.abs(x-o.x)<o.w/2+.65&&Math.abs(z-o.z)<o.d/2+.65)||Math.hypot((x+19)/4.6,(z-12)/2.8)<1.15)continue;
- for(let k=0;k<2;k++){let a=artRand()*Math.PI*2;db(x+k*.08,.09,z,.035,.18+artRand()*.11,.013,['697b3e','859851','536b37'][j%3],mat.grass,a,(k-.5)*.45,0,13)}
+ for(let k=0;k<2;k++){let a=artRand()*Math.PI*2;plantRegister(db(x+k*.08,.09,z,.035,.18+artRand()*.11,.013,['697b3e','859851','536b37'][j%3],mat.grass,a,(k-.5)*.45,0,13),'grass',{x,z})}
 }
 // Cache static bounds, inexpensive sphere-frustum rejection and distance LOD.
 // Large ground/roads stay visible; near details never affect physics.
@@ -185,12 +265,56 @@ function visibleArt(o,vp){
  return p[3]+margin>.06&&Math.abs(p[0])<p[3]+margin&&Math.abs(p[1])<p[3]+margin;
 }
 
+
 for(let i=0;i<5;i++)people.push({x:-34+i*14,z:i%2?6.8:-6.8,phase:i*1.8,dir:i%2?1:-1,shirt:['b15a44','497e9d','d1ae60','66866c','a2798e'][i],reaction:0});
-const player={x:-17,y:.03,z:-5.8,heading:Math.PI,vy:0,walk:0,climb:null};let cameraAngle=0,started=false,keys={},pending=new Set(),last=performance.now(),toastUntil=0,clock=0;let message=document.getElementById('toast');function toast(s){message.textContent=s;message.style.opacity=1;toastUntil=performance.now()+2500}function setKey(k,down){if(down&&!keys[k])pending.add(k);keys[k]=down}window.addEventListener('keydown',e=>{let k=e.key.toLowerCase();if([' ','arrowup','arrowdown','arrowleft','arrowright'].includes(k))e.preventDefault();setKey(k,true)});window.addEventListener('keyup',e=>setKey(e.key.toLowerCase(),false));window.addEventListener('blur',()=>{keys={};pending.clear()});document.querySelectorAll('[data-key]').forEach(b=>{let k=b.dataset.key;b.addEventListener('pointerdown',e=>{e.preventDefault();b.setPointerCapture(e.pointerId);setKey(k,true)});for(let e of ['pointerup','pointercancel','lostpointercapture'])b.addEventListener(e,()=>setKey(k,false))});let drag=false,prev=0;canvas.addEventListener('pointerdown',e=>{drag=true;prev=e.clientX;canvas.setPointerCapture(e.pointerId)});canvas.addEventListener('pointermove',e=>{if(drag){cameraAngle-=(e.clientX-prev)*.007;prev=e.clientX}});canvas.addEventListener('pointerup',()=>drag=false);canvas.addEventListener('pointercancel',()=>drag=false);document.getElementById('play').onclick=()=>{started=true;document.getElementById('start').style.display='none';toast('Explore the town — try opening a trash can!')};
-const dist=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);function near(type){return targets.filter(t=>(!type||t.type===type)&&dist(player,t)<(t.reach||1.5)&&Math.abs(player.y-t.y)<(t.type==='climb'?5.7:1.55)).sort((a,b)=>dist(player,a)-dist(player,b))[0]}function floorAt(x,z,y){let max=0;for(let p of surfaces)if(Math.abs(x-p.x)<p.w/2+.07&&Math.abs(z-p.z)<p.d/2+.07&&p.y<=y+.18)max=Math.max(max,p.y);return max}function blocked(x,z,y){return solids.some(o=>Math.abs(x-o.x)<o.w/2+.2&&Math.abs(z-o.z)<o.d/2+.2&&y+.48>o.y+.04&&y<o.y+o.h-.05)}function reset(){Object.assign(player,{x:-17,z:-5.8,y:0,vy:0,climb:null});toast('Back to the neighborhood')}
+const player={x:-17,y:gradeAt(-17,-5.8),z:-5.8,heading:Math.PI,vy:0,walk:0,climb:null};let cameraAngle=0,started=false,keys={},pending=new Set(),last=performance.now(),toastUntil=0,clock=0;let message=document.getElementById('toast');function toast(s){message.textContent=s;message.style.opacity=1;toastUntil=performance.now()+2500}function setKey(k,down){if(down&&!keys[k])pending.add(k);keys[k]=down}window.addEventListener('keydown',e=>{let k=e.key.toLowerCase();if([' ','arrowup','arrowdown','arrowleft','arrowright'].includes(k))e.preventDefault();setKey(k,true)});window.addEventListener('keyup',e=>setKey(e.key.toLowerCase(),false));window.addEventListener('blur',()=>{keys={};pending.clear()});document.querySelectorAll('[data-key]').forEach(b=>{let k=b.dataset.key;b.addEventListener('pointerdown',e=>{e.preventDefault();b.setPointerCapture(e.pointerId);setKey(k,true)});for(let e of ['pointerup','pointercancel','lostpointercapture'])b.addEventListener(e,()=>setKey(k,false))});let drag=false,prev=0;canvas.addEventListener('pointerdown',e=>{drag=true;prev=e.clientX;canvas.setPointerCapture(e.pointerId)});canvas.addEventListener('pointermove',e=>{if(drag){cameraAngle-=(e.clientX-prev)*.007;prev=e.clientX}});canvas.addEventListener('pointerup',()=>drag=false);canvas.addEventListener('pointercancel',()=>drag=false);document.getElementById('play').onclick=()=>{started=true;document.getElementById('start').style.display='none';toast('Explore the town — try opening a trash can!')};
+const dist=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);function near(type){return targets.filter(t=>(!type||t.type===type)&&dist(player,t)<(t.reach||1.5)&&Math.abs(player.y-t.y)<(t.type==='climb'?5.7:1.55)).sort((a,b)=>dist(player,a)-dist(player,b))[0]}function floorAt(x,z,y){let max=gradeAt(x,z);for(let p of surfaces)if(Math.abs(x-p.x)<p.w/2+.07&&Math.abs(z-p.z)<p.d/2+.07&&p.y<=y+.18)max=Math.max(max,p.y);return max}function blocked(x,z,y){return solids.some(o=>(o.round?Math.hypot(x-o.x,z-o.z)<o.w/2+.20:Math.abs(x-o.x)<o.w/2+.2&&Math.abs(z-o.z)<o.d/2+.2)&&y+.48>o.y+.04&&y<o.y+o.h-.05)}function reset(){Object.assign(player,{x:-17,z:-5.8,y:gradeAt(-17,-5.8),vy:0,climb:null});toast('Back to the neighborhood')}
 function interact(){let t=targets.filter(t=>t.type!=='climb'&&dist(player,t)<(t.reach||1.5)&&Math.abs(player.y-t.y)<1.55).sort((a,b)=>dist(player,a)-dist(player,b))[0];if(!t){toast('Move closer to something to investigate');return}if(t.type==='bin'){let b=t.bin;b.open=!b.open;b.lid.rx=b.open?-1.4:0;b.lid.z=b.z+(b.open?-b.d*.44:0);b.lid.y=b.h+(b.open?b.d*.46:.045);if(b.open){chaos++;if(!b.searched){b.searched=true;food++;toast('You found a snack! +1 food • +1 mischief')}else toast('Trash lid opened')}else toast('Trash lid closed')}else if(t.type==='food'){if(!t.taken){t.taken=true;food++;chaos++;toast('Sandwich acquired!')}else toast('Already investigated')}else if(t.type==='visit'){discover.add(t.name);toast('Discovered: '+t.name)}else toast('Press C to climb '+t.name)}
 function climb(){if(player.climb)return;let t=near('climb');if(player.y>.75&&(!t||Math.abs(t.y-player.y)<.3)){let nx=player.x+Math.sin(player.heading)*1.2,nz=player.z+Math.cos(player.heading)*1.2;player.climb={from:[player.x,player.y,player.z],to:[nx,Math.max(0,floorAt(nx,nz,player.y-.4)),nz],time:0};return}if(!t){toast('Find a tree, fence, car, or climbable container');return}let [x,z]=t.landing||[t.x,t.z];player.climb={from:[player.x,player.y,player.z],to:[x,Math.max(t.y,floorAt(x,z,t.y+.4)),z],time:0};toast('Climbing '+t.name)}
-function update(dt){clock+=dt;if(!started)return;if(pending.has('n'))night=1-night;if(pending.has('x'))reset();if(pending.has('e'))interact();if(pending.has('c'))climb();if(keys.q)cameraAngle+=dt*1.7;if(keys.r)cameraAngle-=dt*1.7;let fwd=(keys.w||keys.arrowup?1:0)-(keys.s||keys.arrowdown?1:0),side=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0);let m=Math.hypot(fwd,side),speed=keys.shift?4.8:2.5,dx=(-Math.sin(cameraAngle)*fwd+Math.cos(cameraAngle)*side)/(m||1),dz=(-Math.cos(cameraAngle)*fwd-Math.sin(cameraAngle)*side)/(m||1);if(player.climb){let q=player.climb;q.time+=dt;let f=Math.min(1,q.time/.75),u=f*f*(3-2*f);[player.x,player.y,player.z]=q.from.map((x,i)=>x+(q.to[i]-x)*u);player.walk+=dt*8;player.vy=0;if(f===1)player.climb=null}else{if(m){let y=player.y,nx=player.x+dx*speed*dt,nz=player.z+dz*speed*dt;if(!blocked(nx,player.z,y))player.x=nx;if(!blocked(player.x,nz,y))player.z=nz;let angle=Math.atan2(dx,dz),diff=Math.atan2(Math.sin(angle-player.heading),Math.cos(angle-player.heading));player.heading+=diff*Math.min(1,dt*12);player.walk+=dt*speed*5}let base=floorAt(player.x,player.z,player.y);if(pending.has(' ')&&Math.abs(player.y-base)<.12)player.vy=3.8;player.vy-=9.8*dt;player.y+=player.vy*dt;let newbase=floorAt(player.x,player.z,player.y+.12);if(player.y<base&&player.vy<=0){player.y=Math.max(newbase,base);player.vy=0}if(player.y<0){player.y=0;player.vy=0}}player.x=Math.max(-46,Math.min(46,player.x));player.z=Math.max(-46,Math.min(46,player.z));for(let p of people){if(dist(player,p)<2){if(p.reaction===0){p.reaction=2;chaos++;toast('A pedestrian noticed you!')}p.x+=Math.sign(p.x-player.x||1)*dt*.9}else{p.x+=p.dir*dt*.7;if(Math.abs(p.x)>39)p.dir*=-1;p.reaction=Math.max(0,p.reaction-dt)}}for(let t of targets)if(t.type==='visit'&&dist(player,t)<1.8)discover.add(t.name);pending.clear();let t=near(),c=near('climb');document.getElementById('prompt').textContent=(t&&t.type!=='climb'?'E / Grab: '+t.name:'')+(c?(t&&t.type!=='climb'?'  •  ':'')+'C / Climb: '+c.name:'')||'Explore Maple Creek • Look for bins, trees and houses';document.getElementById('stats').innerHTML=`Snacks: ${food} &nbsp; • &nbsp; Mischief: ${chaos}<br>Locations: ${discover.size}/3 &nbsp; • &nbsp; ${night?'Night':'Day'}`;if(performance.now()>toastUntil)message.style.opacity=0}
+
+function shrubSlide(nx,nz,y){
+ for(const s of shrubs){if(y>gradeAt(s.x,s.z)+s.h)continue;let dx=nx-s.x,dz=nz-s.z,ox=player.x-s.x,oz=player.z-s.z,r=s.r+.17,old=Math.hypot(ox,oz),now=Math.hypot(dx,dz);
+  if(now<r&&now<old+1e-7){if(old>.001){let ax=ox/old,az=oz/old,inward=Math.min(0,(nx-player.x)*ax+(nz-player.z)*az);nx-=inward*ax;nz-=inward*az;}else{nx=s.x+r;nz=s.z}}
+ }
+ return [nx,nz]
+}
+function bodyClear(x,z,y){if(blocked(x,z,y))return false;for(const p of people){let py=gradeAt(p.x,p.z);if(y<py+1.72&&y+.48>py&&Math.hypot(x-p.x,z-p.z)<.44&&Math.hypot(x-p.x,z-p.z)<Math.hypot(player.x-p.x,player.z-p.z)+1e-7)return false}return true}
+function moveGround(dx,dz,dt){
+ let oldFloor=floorAt(player.x,player.z,player.y),onGround=player.vy<=.05&&Math.abs(player.y-oldFloor)<.035;
+ let [nx,nz]=shrubSlide(player.x+dx,player.z+dz,player.y);
+ function attempt(x,z){let dest=floorAt(x,z,player.y+.03),step=onGround&&dest-player.y<=.24&&dest>player.y;
+  let yy=step?dest:player.y;
+  if(!bodyClear(x,z,yy))return false;
+  player.x=x;player.z=z;if(step){player.y=dest;player.vy=0;}return true}
+ if(!attempt(nx,nz)){attempt(nx,player.z);attempt(player.x,nz);}
+}
+function updatePlants(dt){
+ let mix=1-Math.exp(-dt*12);
+ for(const o of plantParts){let r=o.rest,ax=player.x-r.x,az=player.z-r.z,d=Math.hypot(ax,az),kind=o.plantKind,range=kind==='tree'?30:15;
+  if(d>range)continue;
+  let pushX=0,pushZ=0,bend=0;
+  if(kind!=='tree'){const radius=kind==='grass'?.63:.94;
+   const actors=[player,...people];for(const a of actors){let x=r.x-a.x,z=r.z-a.z,dd=Math.hypot(x,z),ay=a===player?player.y:gradeAt(a.x,a.z);
+    if(Math.abs(r.y-ay-.17)>.8||dd>=radius)continue;let q=(1-dd/radius)**2;pushX+=x/Math.max(.05,dd)*q*.27;pushZ+=z/Math.max(.05,dd)*q*.27;bend+=q*.55;}
+  }
+  let sway=Math.sin(clock*1.8+r.x*.3+r.z*.4)*(kind==='tree'?.045:.022);
+  let tx=r.x+pushX+sway,tz=r.z+pushZ+sway*.6,ty=r.y-Math.min(.14,bend*.12);
+  o.x+=(tx-o.x)*mix;o.z+=(tz-o.z)*mix;o.y+=(ty-o.y)*mix;
+  o.rz+=(r.rz-pushX*1.5+sway-o.rz)*mix;o.rx+=(r.rx+pushZ*1.5-o.rx)*mix;
+ }
+}
+
+function update(dt){clock+=dt;if(!started)return;if(pending.has('n'))night=1-night;if(pending.has('x'))reset();if(pending.has('e'))interact();if(pending.has('c'))climb();if(keys.q)cameraAngle+=dt*1.7;if(keys.r)cameraAngle-=dt*1.7;let fwd=(keys.w||keys.arrowup?1:0)-(keys.s||keys.arrowdown?1:0),side=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0);let m=Math.hypot(fwd,side),speed=keys.shift?4.8:2.5,dx=(-Math.sin(cameraAngle)*fwd+Math.cos(cameraAngle)*side)/(m||1),dz=(-Math.cos(cameraAngle)*fwd-Math.sin(cameraAngle)*side)/(m||1);if(player.climb){let q=player.climb;q.time+=dt;let f=Math.min(1,q.time/.75),u=f*f*(3-2*f);[player.x,player.y,player.z]=q.from.map((x,i)=>x+(q.to[i]-x)*u);player.walk+=dt*8;player.vy=0;if(f===1)player.climb=null}else{if(m){moveGround(dx*speed*dt,dz*speed*dt,dt);let angle=Math.atan2(dx,dz),diff=Math.atan2(Math.sin(angle-player.heading),Math.cos(angle-player.heading));player.heading+=diff*Math.min(1,dt*12);player.walk+=dt*speed*5}let base=floorAt(player.x,player.z,player.y);if(pending.has(' ')&&Math.abs(player.y-base)<.12)player.vy=3.8;player.vy-=9.8*dt;player.y+=player.vy*dt;let newbase=floorAt(player.x,player.z,player.y+.12);if(player.y<base&&player.vy<=0){player.y=Math.max(newbase,base);player.vy=0}if(player.y<gradeAt(player.x,player.z)){player.y=gradeAt(player.x,player.z);player.vy=0}}updateTraffic(dt);player.x=Math.max(-46,Math.min(46,player.x));player.z=Math.max(-46,Math.min(46,player.z));for(let p of people){
+ let old=p.x,nearby=dist(player,p)<1.7;
+ if(nearby&&p.reaction===0){p.reaction=2;chaos++;toast('A pedestrian noticed you!')}
+ p.reaction=Math.max(0,p.reaction-dt);
+ let dir=nearby?Math.sign(p.x-player.x||p.dir):p.dir,nx=p.x+dir*(nearby?.60:.85)*dt;
+ if(Math.abs(nx)>39){p.dir=-p.dir;nx=p.x;}
+ if(!blocked(nx,p.z,gradeAt(nx,p.z))&&!shrubs.some(s=>Math.hypot(nx-s.x,p.z-s.z)<s.r+.21)&&Math.hypot(nx-player.x,p.z-player.z)>.43)p.x=nx;
+ if(Math.abs(p.x-old)>.001)p.facing=Math.sign(p.x-old);
+ p.gait=(p.gait||0)+Math.abs(p.x-old)*7.0;p.moving=Math.abs(p.x-old)>.001;
+ }updatePlants(dt);
+for(let t of targets)if(t.type==='visit'&&dist(player,t)<1.8)discover.add(t.name);pending.clear();let t=near(),c=near('climb');document.getElementById('prompt').textContent=(t&&t.type!=='climb'?'E / Grab: '+t.name:'')+(c?(t&&t.type!=='climb'?'  •  ':'')+'C / Climb: '+c.name:'')||'Explore Maple Creek • Look for bins, trees and houses';document.getElementById('stats').innerHTML=`Snacks: ${food} &nbsp; • &nbsp; Mischief: ${chaos}<br>Locations: ${discover.size}/3 &nbsp; • &nbsp; ${night?'Night':'Day'}`;if(performance.now()>toastUntil)message.style.opacity=0}
 function dynamic(shape,x,y,z,sx,sy,sz,hex,parent,ry=0,rz=0,rx=0,tex=.15){draw({shape,x,y,z,sx,sy,sz,hex,ry,rz,rx,tex},parent)}
 // Raccoon character RCN-001: approved gray-brown adult, facing local +Z.
 // Smooth cross-section lofts are shared by both renderers; no external assets.
@@ -284,7 +408,38 @@ function raccoon(){
  let tail=mul(root,mul(T(0,.235,-.40),mul(RY(.11*Math.sin(clock*2.5)+.14*Math.sin(phase)*g),RX(-.14+.06*Math.cos(phase)*g))));
  for(let j=0;j<tailBands.length;j++)dynamic(tailBands[j],0,0,0,1,1,1,j%2?'ad9c83':'423a35',tail,0,0,0,2);
 }
-function drawPerson(p){let dir=p.dir>0?Math.PI/2:-Math.PI/2,root=mul(T(p.x,.23,p.z),RY(dir)),s=Math.sin(clock*5+p.phase)*.34;const d=(shape,x,y,z,w,h,l,c,rx=0)=>dynamic(shape,x,y,z,w,h,l,c,root,0,0,rx,.08);d(ball,0,1.56,0,.28,.33,.26,'b98d70');d(ball,0,1.68,-.02,.3,.17,.28,'5d4d3e');d(ball,0,1.08,0,.39,.62,.26,p.shirt);for(let k of [-1,1]){d(cyl,k*.115,.47,k*s*.3,.14,.68,.15,'424b57',k*s);d(ball,k*.115,.11,.07+k*s*.45,.16,.12,.27,'313a3a');d(cyl,k*.25,1.04,0,.10,.48,.11,p.shirt,k*s);d(ball,k*.25,.77,k*s*.16,.10,.13,.10,'b98d70')}}
+function drawPerson(p){
+ const index=people.indexOf(p),skin=['bb9274','95694e','d8b295','78513e','c49a78'][index%5],hair=['4d392d','302c29','72543a','272422','59443a'][index%5],pants=['414e59','554d45','39434a','515752','3e4b61'][index%5];
+ let phase=p.gait||0,amp=p.moving?1:0,dir=(p.facing||p.dir)>0?Math.PI/2:-Math.PI/2;
+ let base=gradeAt(p.x,p.z),root=mul(T(p.x,base+.008*Math.cos(phase*2)*amp,p.z),RY(dir));
+ const d=(shape,x,y,z,w,h,l,c,rx=0,rz=0,tex=.12,parent=root)=>dynamic(shape,x,y,z,w,h,l,c,parent,0,rz,rx,tex);
+ const a=(x,y,z,w,h,l,c,rx=0,rz=0,tex=.12,parent=root)=>d(ball,x,y,z,w,h,l,c,rx,rz,tex,parent);
+ function seg(u,v,w,l,c){let dx=v[0]-u[0],dy=v[1]-u[1],dz=v[2]-u[2];a((u[0]+v[0])/2,(u[1]+v[1])/2,(u[2]+v[2])/2,w,Math.hypot(dx,dy,dz)+w*.35,l,c,Math.atan2(dz,dy),-Math.atan2(dx,Math.hypot(dy,dz)),.18)}
+ // Separate pelvis, tapered torso, shoulders, neck and natural head proportions.
+ a(0,.91,0,.30,.23,.21,pants);a(0,1.16,0,.35,.52,.24,p.shirt);a(0,1.35,0,.40,.20,.23,p.shirt);
+ d(cyl,0,1.47,0,.105,.15,.105,skin);
+ let head=mul(root,mul(T(0,1.62,0),RY(p.reaction>.2?.16*Math.sin(clock*3):0)));
+ a(0,0,0,.211,.255,.212,skin,0,0,.10,head);
+ a(0,-.065,.028,.166,.121,.166,skin,0,0,.1,head);
+ a(0,.083,-.021,.223,.128,.212,hair,0,0,.19,head);
+ a(0,.031,-.078,.208,.171,.091,hair,0,0,.19,head);
+ a(0,-.025,.108,.045,.052,.048,skin,0,0,.07,head);
+ a(0,-.077,.101,.078,.012,.012,'825c50',0,0,0,head);
+ for(let s of [-1,1]){
+  a(s*.105,-.009,-.004,.036,.063,.039,skin,0,0,.08,head);
+  a(s*.047,.025,.092,.041,.017,.022,'e4d8c9',0,0,0,head);
+  a(s*.047,.025,.105,.017,.017,.010,'352f2a',0,0,0,head);
+  a(s*.047,.052,.096,.052,.013,.015,hair,0,s*.10,0,head);
+  let q=phase+(s===1?Math.PI:0),swing=Math.sin(q)*amp,lift=Math.max(0,Math.cos(q))*amp;
+  let hip=[s*.095,.88,0],knee=[s*.095,.48,.12*swing+.055*lift],ankle=[s*.095,.095+.085*lift,.22*swing];
+  seg(hip,knee,.153,.159,pants);seg(knee,ankle,.111,.119,pants);
+  a(s*.095,.056+.085*lift,.072+.22*swing,.137,.112,.254,'343536');
+  let shoulder=[s*.192,1.34,0],elbow=[s*.235,1.13,-.105*swing],wrist=[s*.231,.91,-.17*swing+.045];
+  seg(shoulder,elbow,.117,.126,p.shirt);seg(elbow,wrist,.086,.091,skin);
+  a(...wrist,.087,.105,.073,skin);
+ }
+}
+
 // Compatibility projection: same scene, collision and interaction logic; low-poly software painter.
 const softCube=[[[ -.5,-.5,-.5],[-.5,.5,-.5],[.5,.5,-.5],[.5,-.5,-.5]], [[-.5,-.5,.5],[.5,-.5,.5],[.5,.5,.5],[-.5,.5,.5]], [[-.5,-.5,-.5],[-.5,-.5,.5],[-.5,.5,.5],[-.5,.5,-.5]], [[.5,-.5,-.5],[.5,.5,-.5],[.5,.5,.5],[.5,-.5,.5]], [[-.5,.5,-.5],[-.5,.5,.5],[.5,.5,.5],[.5,.5,-.5]], [[-.5,-.5,-.5],[.5,-.5,-.5],[.5,-.5,.5],[-.5,-.5,.5]]];
 const softRoof=[softCube[5],[[-.5,-.5,-.5],[0,.5,-.5],[.5,-.5,-.5]],[[-.5,-.5,.5],[.5,-.5,.5],[0,.5,.5]],[[-.5,-.5,-.5],[-.5,-.5,.5],[0,.5,.5],[0,.5,-.5]],[[.5,-.5,-.5],[0,.5,-.5],[0,.5,.5],[.5,-.5,.5]]];
