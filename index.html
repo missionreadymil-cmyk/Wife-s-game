@@ -1,6 +1,6 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><title>Trash Panda — Small Town Adventures</title><style>
 *{box-sizing:border-box}body{margin:0;background:#131c26;color:#fff;font:14px system-ui,sans-serif;overflow:hidden;touch-action:none}canvas{width:100vw;height:100dvh;display:block}#hud{position:absolute;top:15px;left:15px;pointer-events:none;text-shadow:0 2px 5px #000}#hud h1{margin:0;font-size:21px;letter-spacing:1px}#hud small{color:#f8d59b}#stats{margin-top:9px;background:#17262bba;padding:9px 12px;border-radius:10px;line-height:1.6}#prompt{position:absolute;bottom:19%;left:50%;transform:translateX(-50%);max-width:85%;text-align:center;background:#152126e8;padding:10px 18px;border-radius:12px;pointer-events:none}#toast{position:absolute;top:18%;left:50%;transform:translateX(-50%);text-align:center;background:#17262bd9;border-radius:10px;padding:10px 16px;opacity:0;transition:opacity .2s;pointer-events:none}#help{position:absolute;right:14px;top:14px;text-align:right;text-shadow:0 1px 5px black;font-size:12px;line-height:1.6}#touch{display:none;position:absolute;inset:auto 0 14px;justify-content:space-between;padding:0 16px;align-items:end;pointer-events:none}.pad{display:grid;grid-template-columns:repeat(3,45px);gap:4px;pointer-events:auto}.actions{display:grid;grid-template-columns:repeat(2,65px);gap:6px;pointer-events:auto}button{color:white;background:#17262bcc;border:1px solid #ffffff70;border-radius:11px;min-height:45px;font-weight:600;touch-action:none}button:active{background:#c98b48}#start{position:absolute;inset:0;background:linear-gradient(110deg,#11212bed,#11212b77);display:flex;align-items:center;padding:7vw;z-index:10}#start article{max-width:530px}#start h1{font-size:clamp(36px,7vw,78px);line-height:.95;margin:12px 0;color:#ffdda4}#start p{line-height:1.6;color:#e0e9e8}#start button{background:#eead61;color:#17252b;padding:12px 30px;border:0;font-size:18px}#start .eyebrow{letter-spacing:3px;font-size:12px}#mini{position:absolute;right:15px;bottom:18px;width:112px;height:112px;background:#10211ec9;border:1px solid #ffffff70;border-radius:50%;pointer-events:none}#error{position:absolute;inset:20%;background:#17262b;padding:30px;display:none;z-index:20}@media(pointer:coarse),(max-width:900px){#touch{display:flex}#help{display:none}#mini{bottom:170px;width:76px;height:76px}#prompt{bottom:145px}#hud h1{font-size:16px}#stats{font-size:12px}}
-</style></head><body><canvas id="world"></canvas><div id="hud"><h1>TRASH PANDA</h1><small>MAPLE CREEK • EXPLORATION PROTOTYPE</small><div id="stats"></div></div><div id="help">WASD / arrows · move<br>Mouse drag / Q R · camera<br>Shift · run · Space · jump<br>E · interact · C · climb / descend<br>N · day / night · X · reset</div><div id="prompt"></div><div id="toast"></div><canvas id="mini" width="140" height="140"></canvas><div id="touch"><div class="pad"><span></span><button data-key="w">▲</button><span></span><button data-key="a">◀</button><button data-key="s">▼</button><button data-key="d">▶</button></div><div class="actions"><button data-key="c">Climb</button><button data-key="e">Grab</button><button data-key=" ">Jump</button><button data-key="shift">Run</button><button data-key="q">View ↶</button><button data-key="r">View ↷</button><button data-key="n">Night</button><button data-key="x">Reset</button></div></div><div id="start"><article><div class="eyebrow">MISSION READY ARCADE • EARLY BUILD 0.7.0</div><h1>Trash Panda<br>Small Town Adventures</h1><p>Welcome to Maple Creek. Explore gardens, sneak into a furnished cottage, investigate the diner dumpster and find a way onto the rooftops. No timer. No required route. Just a curious raccoon and a town full of possibilities.</p><p>Desktop and touch controls • Original procedural 3D assets • Compatibility renderer • No internet dependency</p><button id="play" disabled>Loading Maple Creek…</button><p id="boot-status" role="status">Starting game engine. If this message never changes, open the file in a browser that runs JavaScript.</p></article></div><div id="error"></div><script>
+</style></head><body><canvas id="world"></canvas><div id="hud"><h1>TRASH PANDA</h1><small>MAPLE CREEK • EXPLORATION PROTOTYPE</small><div id="stats"></div></div><div id="help">WASD / arrows · move<br>Mouse drag / Q R · camera<br>Shift · run · Space · jump<br>E · interact · C · climb / descend<br>N · day / night · X · reset</div><div id="prompt"></div><div id="toast"></div><canvas id="mini" width="140" height="140"></canvas><div id="touch"><div class="pad"><span></span><button data-key="w">▲</button><span></span><button data-key="a">◀</button><button data-key="s">▼</button><button data-key="d">▶</button></div><div class="actions"><button data-key="c">Climb</button><button data-key="e">Grab</button><button data-key=" ">Jump</button><button data-key="shift">Run</button><button data-key="q">View ↶</button><button data-key="r">View ↷</button><button data-key="n">Night</button><button data-key="x">Reset</button></div></div><div id="start"><article><div class="eyebrow">MISSION READY ARCADE • EARLY BUILD 0.7.1</div><h1>Trash Panda<br>Small Town Adventures</h1><p>Welcome to Maple Creek. Explore gardens, sneak into a furnished cottage, investigate the diner dumpster and find a way onto the rooftops. No timer. No required route. Just a curious raccoon and a town full of possibilities.</p><p>Desktop and touch controls • Original procedural 3D assets • Compatibility renderer • No internet dependency</p><button id="play" disabled>Loading Maple Creek…</button><p id="boot-status" role="status">Starting game engine. If this message never changes, open the file in a browser that runs JavaScript.</p></article></div><div id="error"></div><script>
 'use strict';
 const canvas=document.getElementById('world');let nativeGL=null;try{nativeGL=canvas.getContext('webgl',{antialias:true,alpha:false})}catch(e){};const compat=!nativeGL,ctx=compat?canvas.getContext('2d'):null;let softFaces=[],softVP=null,softSky=null;const gl=nativeGL||new Proxy({}, {get:(_,k)=>k==='getShaderParameter'||k==='getProgramParameter'?()=>true:k==='createBuffer'?()=>({}):()=>0});
 function fatal(e){const b=document.getElementById('boot-status');b.textContent='Game could not start: '+(e.message||e);document.getElementById('start').style.display='flex';document.getElementById('play').disabled=true;}window.addEventListener('error',e=>fatal(e));
@@ -424,7 +424,7 @@ function beginItem(kind,source,edible=true){
 function actionPose(){let a=player.action;if(!a)return {sit:0,hold:0,chew:0,reach:0,remaining:0};let t=a.time,smooth=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x)};
  let sit=smooth((t-.38)/.85)*(1-smooth((t-(a.duration-.65))/.65)),hold=smooth((t-.48)/.52)*(1-smooth((t-(a.duration-.65))/.45)),reach=smooth(t/.35)*(1-smooth((t-.55)/.42)),chew=a.edible&&t>1.35&&t<a.duration-.65?(.5+.5*Math.sin((t-1.35)*19)):0;
  return {sit,hold,chew,reach,remaining:a.edible?Math.max(0,1-a.bites/4):1}}
-function tickItem(dt){let a=player.action;if(!a)return;a.time+=dt;if(a.edible){a.bites=Math.min(4,Math.max(0,Math.floor((a.time-1.35)/.48)+1));if(a.bites===4&&!a.awarded){food++;a.awarded=true;toast('Snack eaten! +1 food')}}if(a.time>=a.duration){if(!a.edible)toast('Finished inspecting '+a.kind);player.action=null}}
+function tickItem(dt){let a=player.action;if(!a)return;a.time+=dt;if(a.edible){a.bites=Math.min(4,Math.max(0,Math.floor((a.time-1.48)/.48)+1));if(a.bites===4&&!a.awarded){food++;a.awarded=true;toast('Snack eaten! +1 food')}}if(a.time>=a.duration){if(!a.edible)toast('Finished inspecting '+a.kind);player.action=null}}
 function interact(){if(player.action||player.climb)return;let t=targets.filter(t=>t.type!=='climb'&&dist(player,t)<(t.reach||1.5)&&Math.abs(player.y-t.y)<1.55).sort((a,b)=>dist(player,a)-dist(player,b))[0];if(!t){toast('Move closer to something to investigate');return}
  if(t.type==='bin'){let b=t.bin;b.open=!b.open;b.lid.rx=b.open?-1.4:0;b.lid.z=b.z+(b.open?-b.d*.44:0);b.lid.y=b.h+(b.open?b.d*.46:.045);if(b.open){chaos++;if(!b.searched){b.searched=true;beginItem('pizza slice',t,true)}else if(!b.inspectDone){b.inspectDone=true;beginItem('discarded cup',t,false)}else toast('Trash lid opened')}else toast('Trash lid closed')}
  else if(t.type==='food'){if(!t.taken){t.taken=true;if(t.visual)t.visual.consumed=true;chaos++;beginItem('sandwich',t,true)}else toast('Already investigated')}else if(t.type==='visit'){discover.add(t.name);toast('Discovered: '+t.name)}else toast('Press C to climb '+t.name)}
@@ -504,6 +504,36 @@ function coatLocks(profile,count,seed){let faces=[[],[],[]],r=()=>{seed=(seed*16
 const bodyLocks=coatLocks([[-.44,.405,.15,.15],[-.34,.435,.225,.212],[-.20,.43,.247,.229],[-.04,.415,.226,.213],[.10,.428,.205,.199],[.24,.465,.195,.185],[.34,.48,.157,.143]],420,113);
 const pizzaShape=(()=>{let p=[[-.10,-.06,-.016],[.10,-.06,-.016],[0,.12,-.016]],q=p.map(v=>[v[0],v[1],.016]);let fs=[p.slice().reverse(),q,[p[0],q[0],q[1],p[1]],[p[1],q[1],q[2],p[2]],[p[2],q[2],q[0],p[0]]];let m=poly(fs);m.raccoonFaces=fs;return m})();
 let raccoonAnim={x:player.x,z:player.z,clock:0,gait:0,phase:0,tilt:0,heading:player.heading,land:0,air:false};
+// All eating joints and the held object use an upright, ground-aligned frame.
+// The torso rotates separately: rotating the hands with it previously sent them over the head.
+function posePoint(m,p){return [m[0]*p[0]+m[4]*p[1]+m[8]*p[2]+m[12],m[1]*p[0]+m[5]*p[1]+m[9]*p[2]+m[13],m[2]*p[0]+m[6]*p[1]+m[10]*p[2]+m[14]]}
+function poseMix(a,b,t){return a.map((v,i)=>v+(b[i]-v)*t)}
+function feedingRig(pose,headYaw=0,headPitch=0){
+ const sit=pose.sit,torso=mul(T(0,.28,-.27),mul(RX(-sit*1.02),T(0,-.28,.27)));
+ const headLocal=mul(torso,mul(T(0,.475,.30),mul(RY(headYaw*(1-pose.hold)),RX(headPitch*(1-pose.hold)+sit*.76+pose.chew*.12+pose.reach*.16))));
+ const mouth=posePoint(headLocal,[0,-.088,.266]),eyes=posePoint(headLocal,[0,.060,.266]);
+ const shoulderMid=posePoint(torso,[0,.414,.245]);
+ // Resting food is at chest height; during a bite raise it toward the lower muzzle.
+ // The maximum height is explicitly bounded below the mouth and eyes.
+ const bite=pose.chew,graspY=Math.min(mouth[1]-.105+.025*bite,eyes[1]-.105);
+ let center=[0,graspY,mouth[2]+.048-.025*bite];
+ center=poseMix([0,.115,.39],center,Math.max(sit,pose.hold));
+ // Keep the grasp reachable with bent elbows; avoid stretching the forearms.
+ let dy=center[1]-shoulderMid[1],dz=center[2]-shoulderMid[2],reach=Math.hypot(dy,dz),maxReach=.325;
+ if(reach>maxReach){center[1]=shoulderMid[1]+dy*maxReach/reach;center[2]=shoulderMid[2]+dz*maxReach/reach}
+ center[1]=Math.min(center[1],mouth[1]-.065,eyes[1]-.095);
+ const arms=[];
+ for(const s of [-1,1]){
+  let shoulder=posePoint(torso,[s*.148,.414,.245]),palm=[s*.082,center[1]-.012,center[2]-.025];
+  // Two-bone solution with a downward/outward elbow pole.
+  let wrist=[palm[0]+s*.016,palm[1]-.022,palm[2]-.035],d=wrist.map((v,i)=>v-shoulder[i]),len=Math.hypot(...d)||.0001,axis=d.map(v=>v/len);
+  let pole=[s*.22,-1,-.08],projection=dot(pole,axis),perp=norm(pole.map((v,i)=>v-axis[i]*projection));
+  let upper=.205,lower=.205,half=Math.min(len/2,.202),bend=Math.sqrt(Math.max(.00001,upper*upper-half*half));
+  let elbow=shoulder.map((v,i)=>v+axis[i]*len*.5+perp[i]*bend);
+  arms.push({shoulder,elbow,wrist,palm});
+ }
+ return {torso,headLocal,mouth,eyes,center,arms}
+}
 function raccoon(){
  const p=player,v=raccoonAnim,dt=Math.max(0,Math.min(.08,clock-v.clock)),travel=Math.hypot(p.x-v.x,p.z-v.z);
  const speed=dt>0&&travel<1?travel/dt:0,air=!p.climb&&(Math.abs(p.vy)>.35||p.y>floorAt(p.x,p.z,p.y)+.13);
@@ -518,12 +548,12 @@ function raccoon(){
  const base=mul(T(p.x,p.y,p.z),RY(v.heading)),phase=v.phase,g=v.gait,
  bob=p.climb?.015*Math.sin(phase*2):.013*Math.cos(phase*2)*g,
  breath=.008*Math.sin(clock*2.4)*(1-g),land=.08*(v.land/.12);
- const locomotionRoot=mul(base,mul(T(0,bob+breath-land+(p.climb?.18:0),-.15),mul(RX(v.tilt),T(0,0,.15))));const root=mul(locomotionRoot,mul(T(0,.28,-.27),mul(RX(-sit*1.02),T(0,-.28,.27))));
+ const locomotionRoot=mul(base,mul(T(0,bob+breath-land+(p.climb?.18:0),-.15),mul(RX(v.tilt),T(0,0,.15))));const rig=feedingRig(pose,.055*Math.sin(clock*1.6)*(1-g),.055*Math.sin(clock*2.1)*(1-g));const root=mul(locomotionRoot,rig.torso);
  const a=(x,y,z,sx,sy,sz,c,ry=0,rz=0,rx=0,tex=2,parent=root)=>dynamic(ball,x,y,z,sx,sy,sz,c,parent,ry,rz,rx,tex);
  // Dorsal coat and lighter throat/belly; anatomy is a single continuous trunk mesh.
  dynamic(raccoonTorso,0,0,0,1,1,1,'82796f',root,0,0,0,3);if(!compat)for(let k=0;k<3;k++)dynamic(bodyLocks[k],0,0,0,1,1,1,['85796b','a39784','625a51'][k],root,0,0,0,0);
  a(0,.315,.17,.29,.22,.38,'9b8d79',0,0,-.13);
- const head=mul(root,mul(T(0,.475,.30),mul(RY(.055*Math.sin(clock*1.6)*(1-g)),RX(.055*Math.sin(clock*2.1)*(1-g)+sit*.76+pose.chew*.045+pose.reach*.16))));
+ const head=mul(locomotionRoot,rig.headLocal);
  // Skull, cheeks, white brow, pointed muzzle and a black nose.
  a(0,.04,.10,.363,.315,.327,'8a8073',0,0,.04,2,head);
  a(0,-.043,.205,.235,.166,.248,'c9bdab',0,0,.15,2,head);
@@ -556,7 +586,20 @@ function raccoon(){
    if(air){footY=.13;stride=front?.10:-.10}
    const hip=[x,front?.414:.40,z],knee=[x+s*.013,front?.22:.24,z+(front?-.045:.095)+stride*.38],
          ankle=[x,footY+.040,z+stride+(front?.017:-.02)];
-   if(p.action&&front){let q=Math.max(sit,pose.reach*.55),target=[s*.095,.27+.20*pose.reach+.31*sit,.37+.09*pose.reach];for(let i=0;i<3;i++){ankle[i]+=(target[i]-ankle[i])*q;knee[i]+=((hip[i]+target[i])*.5+(i===0?s*.045:i===2?-.06:0)-knee[i])*q;}}
+   if(p.action&&front){
+    let q=Math.max(sit,pose.hold,pose.reach*.7),arm=rig.arms[s===-1?0:1];
+    let shoulder=posePoint(rig.torso,hip),elbow=poseMix(posePoint(rig.torso,knee),arm.elbow,q),wrist=poseMix(posePoint(rig.torso,ankle),arm.wrist,q);
+    let palm=poseMix(posePoint(rig.torso,[x,footY,z+stride+.043]),arm.palm,q);
+    const seg=(u,w,width,color)=>{let dx=w[0]-u[0],dy=w[1]-u[1],dz=w[2]-u[2],len=Math.hypot(dx,dy,dz);a((u[0]+w[0])/2,(u[1]+w[1])/2,(u[2]+w[2])/2,width,len+width*.48,width,color,0,-Math.atan2(dx,Math.hypot(dy,dz)),Math.atan2(dz,dy),2,locomotionRoot)};
+    seg(shoulder,elbow,.125,'817568');seg(elbow,wrist,.091,'665e57');
+    // Palms face each other and digits curve around the food, never over the head.
+    let hand=mul(locomotionRoot,mul(T(...palm),RY(-s*q*.55)));
+    a(0,0,0,.105,.072,.12,'514b46',0,0,q*.25,2,hand);
+    for(let i=0;i<5;i++){let sp=i-2,fx=sp*.017-s*q*.018,fy=-.010+q*.017,fz=.044-Math.abs(sp)*.007;
+     a(fx,fy,fz,.021,.032,.060,'514b46',sp*.10-s*q*.45,0,q*.35,.08,hand);
+     if(!compat)a(fx,fy,fz+.026,.011,.014,.022,'9a8a70',sp*.10-s*q*.45,0,.18,.03,hand);}
+    return;
+   }
    if(p.action&&!front){knee[1]+=.04*sit;knee[2]+=.12*sit;}const legRoot=front?root:locomotionRoot;
    const segment=(u,w,width,c)=>{let dy=w[1]-u[1],dz=w[2]-u[2],len=Math.hypot(w[0]-u[0],dy,dz);a((u[0]+w[0])/2,(u[1]+w[1])/2,(u[2]+w[2])/2,width,len+width*.54,width,c,0,0,Math.atan2(dz,dy),2,legRoot)};
    segment(hip,knee,front?.125:.19,front?'817568':'786e63');segment(knee,ankle,front?.091:.107,'665e57');
@@ -567,7 +610,7 @@ function raccoon(){
    }
  }
  for(let s of [-1,1]){limb(s,true);limb(s,false)}
- if(p.action&&pose.hold>.05&&pose.remaining>0){let size=(.40+.60*pose.remaining)*pose.hold,iy=.27+.20*pose.reach+.31*sit,iz=.43+.09*pose.reach;let item=mul(root,mul(T(0,iy,iz),mul(RX(sit*.60),S(size,size,size))));if(p.action.kind==='pizza slice'){dynamic(pizzaShape,0,0,0,1,1,1,'cf9652',item,0,0,0,0);dynamic(pizzaShape,0,.006,.019,.88,.87,.52,'ebbb61',item,0,0,0,0);dynamic(ball,0,-.053,.014,.205,.036,.044,'b97a3d',item,0,0,0,0);for(const [x,y] of [[-.042,-.023],[.035,-.016],[0,.052]])dynamic(ball,x,y,.03,.040,.040,.009,'a44935',item,0,0,0,0);}else if(p.action.kind==='sandwich'){for(let k=0;k<3;k++)dynamic(ball,0,(k-1)*.030,0,.15,.034,.13,['c89250','60833f','dfad67'][k],item,0,0,0,0);}else{dynamic(cyl,0,0,0,.105,.14,.105,'ae463d',item,0,0,.2,mat.plastic);dynamic(cyl,0,.073,0,.11,.018,.11,'e3ddd2',item,0,0,.2,0);}}
+ if(p.action&&pose.hold>.05&&pose.remaining>0){let size=(.40+.60*pose.remaining)*pose.hold;let item=mul(locomotionRoot,mul(T(...rig.center),mul(RX(-.20+pose.chew*.10),S(size,size,size))));if(p.action.kind==='pizza slice'){dynamic(pizzaShape,0,0,0,1,1,1,'cf9652',item,0,0,0,0);dynamic(pizzaShape,0,.006,.019,.88,.87,.52,'ebbb61',item,0,0,0,0);dynamic(ball,0,-.053,.014,.205,.036,.044,'b97a3d',item,0,0,0,0);for(const [x,y] of [[-.042,-.023],[.035,-.016],[0,.052]])dynamic(ball,x,y,.03,.040,.040,.009,'a44935',item,0,0,0,0);}else if(p.action.kind==='sandwich'){for(let k=0;k<3;k++)dynamic(ball,0,(k-1)*.030,0,.15,.034,.13,['c89250','60833f','dfad67'][k],item,0,0,0,0);}else{dynamic(cyl,0,0,0,.105,.14,.105,'ae463d',item,0,0,.2,mat.plastic);dynamic(cyl,0,.073,0,.11,.018,.11,'e3ddd2',item,0,0,.2,0);}}
  let tail=mul(locomotionRoot,mul(T(0,.235,-.40),mul(RY(.11*Math.sin(clock*2.5)+.14*Math.sin(phase)*g),RX(-.14+.06*Math.cos(phase)*g))));
  for(let j=0;j<tailBands.length;j++)dynamic(tailBands[j],0,0,0,1,1,1,j%2?'ad9c83':'423a35',tail,0,0,0,2);
 }
