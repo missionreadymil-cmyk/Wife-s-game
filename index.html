@@ -1,12 +1,26 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><title>Trash Panda — Small Town Adventures</title><style>
 *{box-sizing:border-box}body{margin:0;background:#131c26;color:#fff;font:14px system-ui,sans-serif;overflow:hidden;touch-action:none}canvas{width:100vw;height:100dvh;display:block}#hud{position:absolute;top:15px;left:15px;pointer-events:none;text-shadow:0 2px 5px #000}#hud h1{margin:0;font-size:21px;letter-spacing:1px}#hud small{color:#f8d59b}#stats{margin-top:9px;background:#17262bba;padding:9px 12px;border-radius:10px;line-height:1.6}#prompt{position:absolute;bottom:19%;left:50%;transform:translateX(-50%);max-width:85%;text-align:center;background:#152126e8;padding:10px 18px;border-radius:12px;pointer-events:none}#toast{position:absolute;top:18%;left:50%;transform:translateX(-50%);text-align:center;background:#17262bd9;border-radius:10px;padding:10px 16px;opacity:0;transition:opacity .2s;pointer-events:none}#help{position:absolute;right:14px;top:14px;text-align:right;text-shadow:0 1px 5px black;font-size:12px;line-height:1.6}#touch{display:none;position:absolute;inset:auto 0 14px;justify-content:space-between;padding:0 16px;align-items:end;pointer-events:none}.pad{display:grid;grid-template-columns:repeat(3,45px);gap:4px;pointer-events:auto}.actions{display:grid;grid-template-columns:repeat(2,65px);gap:6px;pointer-events:auto}button{color:white;background:#17262bcc;border:1px solid #ffffff70;border-radius:11px;min-height:45px;font-weight:600;touch-action:none}button:active{background:#c98b48}#start{position:absolute;inset:0;background:linear-gradient(110deg,#11212bed,#11212b77);display:flex;align-items:center;padding:7vw;z-index:10}#start article{max-width:530px}#start h1{font-size:clamp(36px,7vw,78px);line-height:.95;margin:12px 0;color:#ffdda4}#start p{line-height:1.6;color:#e0e9e8}#start button{background:#eead61;color:#17252b;padding:12px 30px;border:0;font-size:18px}#start .eyebrow{letter-spacing:3px;font-size:12px}#mini{position:absolute;right:15px;bottom:18px;width:112px;height:112px;background:#10211ec9;border:1px solid #ffffff70;border-radius:50%;pointer-events:none}#error{position:absolute;inset:20%;background:#17262b;padding:30px;display:none;z-index:20}@media(pointer:coarse),(max-width:900px){#touch{display:flex}#help{display:none}#mini{bottom:170px;width:76px;height:76px}#prompt{bottom:145px}#hud h1{font-size:16px}#stats{font-size:12px}}
-</style></head><body><canvas id="world"></canvas><div id="hud"><h1>TRASH PANDA</h1><small>MAPLE CREEK • EXPLORATION PROTOTYPE</small><div id="stats"></div></div><div id="help">WASD / arrows · move<br>Mouse drag / Q R · camera<br>Shift · run · Space · jump<br>E · interact · C · climb / descend<br>N · day / night · X · reset</div><div id="prompt"></div><div id="toast"></div><canvas id="mini" width="140" height="140"></canvas><div id="touch"><div class="pad"><span></span><button data-key="w">▲</button><span></span><button data-key="a">◀</button><button data-key="s">▼</button><button data-key="d">▶</button></div><div class="actions"><button data-key="c">Climb</button><button data-key="e">Grab</button><button data-key=" ">Jump</button><button data-key="shift">Run</button><button data-key="q">View ↶</button><button data-key="r">View ↷</button><button data-key="n">Night</button><button data-key="x">Reset</button></div></div><div id="start"><article><div class="eyebrow">MISSION READY ARCADE • EARLY BUILD 0.2.0</div><h1>Trash Panda<br>Small Town Adventures</h1><p>Welcome to Maple Creek. Explore gardens, sneak into a furnished cottage, investigate the diner dumpster and find a way onto the rooftops. No timer. No required route. Just a curious raccoon and a town full of possibilities.</p><p>Desktop and touch controls • Original procedural 3D assets • Compatibility renderer • No internet dependency</p><button id="play" disabled>Loading Maple Creek…</button><p id="boot-status" role="status">Starting game engine. If this message never changes, open the file in a browser that runs JavaScript.</p></article></div><div id="error"></div><script>
+</style></head><body><canvas id="world"></canvas><div id="hud"><h1>TRASH PANDA</h1><small>MAPLE CREEK • EXPLORATION PROTOTYPE</small><div id="stats"></div></div><div id="help">WASD / arrows · move<br>Mouse drag / Q R · camera<br>Shift · run · Space · jump<br>E · interact · C · climb / descend<br>N · day / night · X · reset</div><div id="prompt"></div><div id="toast"></div><canvas id="mini" width="140" height="140"></canvas><div id="touch"><div class="pad"><span></span><button data-key="w">▲</button><span></span><button data-key="a">◀</button><button data-key="s">▼</button><button data-key="d">▶</button></div><div class="actions"><button data-key="c">Climb</button><button data-key="e">Grab</button><button data-key=" ">Jump</button><button data-key="shift">Run</button><button data-key="q">View ↶</button><button data-key="r">View ↷</button><button data-key="n">Night</button><button data-key="x">Reset</button></div></div><div id="start"><article><div class="eyebrow">MISSION READY ARCADE • EARLY BUILD 0.3.0</div><h1>Trash Panda<br>Small Town Adventures</h1><p>Welcome to Maple Creek. Explore gardens, sneak into a furnished cottage, investigate the diner dumpster and find a way onto the rooftops. No timer. No required route. Just a curious raccoon and a town full of possibilities.</p><p>Desktop and touch controls • Original procedural 3D assets • Compatibility renderer • No internet dependency</p><button id="play" disabled>Loading Maple Creek…</button><p id="boot-status" role="status">Starting game engine. If this message never changes, open the file in a browser that runs JavaScript.</p></article></div><div id="error"></div><script>
 'use strict';
 const canvas=document.getElementById('world');let nativeGL=null;try{nativeGL=canvas.getContext('webgl',{antialias:true,alpha:false})}catch(e){};const compat=!nativeGL,ctx=compat?canvas.getContext('2d'):null;let softFaces=[],softVP=null,softSky=null;const gl=nativeGL||new Proxy({}, {get:(_,k)=>k==='getShaderParameter'||k==='getProgramParameter'?()=>true:k==='createBuffer'?()=>({}):()=>0});
 function fatal(e){const b=document.getElementById('boot-status');b.textContent='Game could not start: '+(e.message||e);document.getElementById('start').style.display='flex';document.getElementById('play').disabled=true;}window.addEventListener('error',e=>fatal(e));
 
 const VS=`attribute vec3 aP,aN;uniform mat4 uM,uVP;varying vec3 vN,vP,vLocal;void main(){vec4 p=uM*vec4(aP,1.);vP=p.xyz;vLocal=aP;mat3 m=mat3(uM);vN=normalize(m*vec3(aN.x/max(dot(m[0],m[0]),.0001),aN.y/max(dot(m[1],m[1]),.0001),aN.z/max(dot(m[2],m[2]),.0001)));gl_Position=uVP*p;}`;
-const FS=`precision mediump float;varying vec3 vN,vP,vLocal;uniform vec3 uColor,uEye,uSky;uniform float uNight,uTex,uGlow;float hash(vec3 p){return fract(sin(dot(p,vec3(12.9898,78.233,37.719)))*43758.5453);}void main(){vec3 n=normalize(vN);float sun=max(0.,dot(n,normalize(vec3(-.5,.85,.35))));float noise=hash(floor(vP*52.));float grain=(noise-.5)*uTex;vec3 col=uColor*(1.+grain);if(uTex>1.5){vec3 fp=vLocal*vec3(185.,165.,52.);float fine=hash(floor(fp));float coarse=hash(floor(fp*.28));col=uColor*(.85+fine*.21+coarse*.12);if(uTex>2.5){float under=1.-smoothstep(.23,.48,vLocal.y);col=mix(col,vec3(.58,.51,.42)*( .87+fine*.23),under*.55);}}col*=mix(.67+sun*.48,.26+sun*.23,uNight);col+=uGlow*uColor;float fog=smoothstep(35.,110.,length(vP-uEye));gl_FragColor=vec4(mix(col,uSky,fog),1.);}`;
+const FS=`precision mediump float;varying vec3 vN,vP,vLocal;uniform vec3 uColor,uEye,uSky;uniform float uNight,uTex,uGlow;float hash(vec3 p){return fract(sin(dot(p,vec3(12.9898,78.233,37.719)))*43758.5453);}void main(){vec3 n=normalize(vN);float sun=max(0.,dot(n,normalize(vec3(-.5,.85,.35))));float noise=hash(floor(vP*52.));float grain=(noise-.5)*uTex;vec3 col=uColor*(1.+grain);if(uTex>1.5){vec3 fp=vLocal*vec3(185.,165.,52.);float fine=hash(floor(fp));float coarse=hash(floor(fp*.28));col=uColor*(.85+fine*.21+coarse*.12);if(uTex>2.5){float under=1.-smoothstep(.23,.48,vLocal.y);col=mix(col,vec3(.58,.51,.42)*( .87+fine*.23),under*.55);}}if(uTex<0.){float mat=-uTex;vec3 p=vP;vec2 uv=abs(n.y)>.65?p.xz:(abs(n.z)>.6?p.xy:p.zy);float gr=hash(floor(p*95.));float mott=hash(floor(p*6.));col=uColor*(.86+.16*gr+.12*mott);
+if(mat<1.5){float patches=sin(p.x*.8+sin(p.z*.47))*sin(p.z*.9);float blades=hash(floor(p.xz*vec2(45.,45.)).xyx);col=uColor*(.82+.22*blades+.11*patches);col=mix(col,vec3(.36,.39,.19),max(0.,patches)*.18);}
+else if(mat<2.5){float speck=hash(floor(p*74.));col=uColor*(.77+.32*speck+.12*mott);}
+else if(mat<3.5){float row=floor(uv.y/.075);vec2 q=fract(vec2(uv.x/.205+mod(row,2.)*.5,uv.y/.075));float mortar=1.-smoothstep(.025,.055,min(min(q.x,1.-q.x),min(q.y,1.-q.y)));col=mix(uColor*(.82+.22*hash(vec3(floor(uv.x/.205+mod(row,2.)*.5),row,0.))+.09*gr),vec3(.53,.49,.43),mortar*.86);}
+else if(mat<4.5){float grain=sin(uv.x*110.+sin(uv.y*4.)*2.+sin(uv.x*9.)*3.);col=uColor*(.88+.15*grain+.11*gr);}
+else if(mat<5.5){float seam=1.-smoothstep(.015,.05,fract(uv.y/.23));col=uColor*(.94+.09*gr-seam*.22);}
+else if(mat<6.5){float row=floor(p.z/.33);vec2 q=fract(vec2(p.x/.38+mod(row,2.)*.5,p.z/.33));float edge=1.-smoothstep(.02,.055,min(q.x,q.y));col=uColor*(.83+.13*hash(vec3(floor(p.x/.38+mod(row,2.)*.5),row,0.))+.14*gr-edge*.19);}
+else if(mat<7.5){float streak=hash(vec3(floor(p.x*26.),floor(p.y*1.8),floor(p.z*26.)));col=uColor*(.71+.37*streak+.11*gr);}
+else if(mat<8.5){float leaves=hash(floor(p*vec3(22.,26.,22.)));col=uColor*(.65+.47*leaves+.11*mott);}
+else if(mat<9.5){float fres=pow(1.-max(0.,dot(n,normalize(uEye-p))),3.);float wave=sin(p.x*12.+sin(p.z*7.))*sin(p.z*13.);col=mix(uColor*(.94+.055*wave),uSky,.23+.42*fres);}
+else if(mat<10.5){float fres=pow(1.-max(0.,dot(n,normalize(uEye-p))),3.);col=mix(uColor,uSky,.22+.42*fres);col+=vec3(.10,.12,.13)*smoothstep(.91,.98,abs(sin(uv.x*1.9+uv.y*.65)));}
+else if(mat<11.5){float scuff=hash(floor(p*vec3(16.,4.,16.)));col=uColor*(.88+.15*gr+.10*scuff);float spec=pow(max(0.,dot(n,normalize(normalize(uEye-p)+normalize(vec3(-.5,.85,.35))))),28.);col+=vec3(.18)*spec;}
+else if(mat<12.5){col=uColor*(.82+.22*gr+.12*mott);float spec=pow(max(0.,dot(n,normalize(normalize(uEye-p)+normalize(vec3(-.5,.85,.35))))),32.);col+=vec3(.33)*spec;}
+else{col=uColor*(.90+.14*gr+.10*mott);}}
+float hemi=.59+.15*max(0.,n.y);col*=mix(hemi+sun*.49,.23+sun*.26,uNight);col+=uGlow*uColor;float fog=smoothstep(35.,110.,length(vP-uEye));gl_FragColor=vec4(mix(col,uSky,fog),1.);}`;
 function shader(t,s){let a=gl.createShader(t);gl.shaderSource(a,s);gl.compileShader(a);if(!gl.getShaderParameter(a,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(a));return a}let program=gl.createProgram();gl.attachShader(program,shader(gl.VERTEX_SHADER,VS));gl.attachShader(program,shader(gl.FRAGMENT_SHADER,FS));gl.linkProgram(program);if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(program));gl.useProgram(program);gl.enable(gl.DEPTH_TEST);
 const A={},U={};['aP','aN'].forEach(k=>A[k]=gl.getAttribLocation(program,k));['uM','uVP','uColor','uEye','uSky','uNight','uTex','uGlow'].forEach(k=>U[k]=gl.getUniformLocation(program,k));
 const I=()=>[1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1], mul=(a,b)=>{let o=new Array(16).fill(0);for(let c=0;c<4;c++)for(let r=0;r<4;r++)for(let k=0;k<4;k++)o[c*4+r]+=a[k*4+r]*b[c*4+k];return o},T=(x,y,z)=>[1,0,0,0,0,1,0,0,0,0,1,0,x,y,z,1],S=(x,y,z)=>[x,0,0,0,0,y,0,0,0,0,z,0,0,0,0,1],RY=a=>[Math.cos(a),0,-Math.sin(a),0,0,1,0,0,Math.sin(a),0,Math.cos(a),0,0,0,0,1],RX=a=>[1,0,0,0,0,Math.cos(a),Math.sin(a),0,0,-Math.sin(a),Math.cos(a),0,0,0,0,1],RZ=a=>[Math.cos(a),Math.sin(a),0,0,-Math.sin(a),Math.cos(a),0,0,0,0,1,0,0,0,0,1];
@@ -34,6 +48,143 @@ block(18,0,18,12,3.6,9,'b78c70');box(18,3.7,18,12.5,.25,9.5,'5a6666');for(let j=
 box(-19,.05,12,15,.09,7,'8caa55');orb(-19,.075,12,8,.08,4.6,'6896a1',0,.14,0,0,.15);orb(-19,.065,12,8.7,.06,5.1,'c7c0a2');for(let j=0;j<3;j++){let x=-25+j*5;box(x,.52,8.8,1.85,.16,.55,'865b3c');box(x,.95,8.53,1.85,.68,.13,'865b3c');for(let s of [-1,1])box(x+s*.63,.25,8.8,.12,.5,.4,'343d3d');solid(x,8.8,1.85,.55,.62);target(x,8.8,.63,'park bench','climb',{reach:1.8});platform(x,8.8,1.85,.55,.6)}target(-19,12,0,'Maple Creek Park','visit',{reach:4});
 for(let j=0;j<36;j++){let x=(rand()-.5)*88,z=(rand()-.5)*85;if(Math.abs(x)<8||Math.abs(z)<8||solids.some(o=>Math.abs(x-o.x)<o.w/2+2&&Math.abs(z-o.z)<o.d/2+2))continue;if(j%3===0)shrub(x,z);else tree(x,z,4.3+rand()*2.4)}tree(-10,-13,5.6);tree(-25,11,5.3);tree(8,14,5.8);for(let i=-38;i<40;i+=12){for(let s of [-1,1]){tube(i,1.9,s*7,.11,3.8,.11,'4f585a');box(i,.08,s*7,.4,.16,.4,'646b6a');box(i,3.78,s*6.75,.52,.13,.5,'414e51');obj(ball,i,3.65,s*6.75,.37,.12,.37,'f8e3ad',0,.02,0,0,.65)}}
 function car(x,z,hex){box(x,.56,z,1.75,.73,3.65,hex,0,.08);box(x,1.12,z-.25,1.45,.64,1.8,hex);box(x,1.12,z+.68,1.37,.43,.06,'617e87',0,.06,0,0,.08);for(let s of [-1,1]){box(x+s*.735,1.12,z-.27,.04,.42,1.53,'627b86');for(let k of [-1,1])tube(x+s*.89,.34,z+k*1.15,.65,.28,.65,'252c2d',0,.08,Math.PI/2);box(x+s*.56,.65,z+1.84,.43,.2,.04,'f2dcb1',0,.02,0,0,.2)}solid(x,z,1.85,3.7,1.4);platform(x,z,1.4,1.8,1.44);target(x,z,1.44,'parked car','climb',{reach:2.5})}car(-12,3,'8e443d');car(26,26,'4a7390');car(32,25,'ded6c0');car(3,-18,'6f8065');
+
+// v0.3.0 Maple Creek art pass. Environment detail has its own deterministic stream.
+const mat={grass:-1,asphalt:-2,brick:-3,wood:-4,siding:-5,roof:-6,bark:-7,leaf:-8,water:-9,glass:-10,plastic:-11,metal:-12,concrete:-13};
+let artSeed=90518;function artRand(){artSeed=(artSeed*1664525+1013904223)>>>0;return artSeed/4294967296}
+const homes=[[-17,-13,true],[-30,-15,false],[17,-15,false],[31,-14,false],[-19,22,false],[-33,22,false]];
+const oldCount=scene.length;
+for(const o of scene){
+ const h=o.hex;
+ if(['70934c','8caa55'].includes(h))o.tex=mat.grass;
+ else if(['41474b','42494d','717a7a'].includes(h))o.tex=mat.asphalt;
+ else if(['b8b7ad','a9a7a0','a39d8e','a79a84'].includes(h))o.tex=mat.concrete;
+ else if(['56565b','64636a','5a6666'].includes(h))o.tex=mat.roof;
+ else if(['9b6553','b78c70'].includes(h))o.tex=mat.brick;
+ else if(['d4d0b7','aabcc0','c9ab91','d9cfb7','b6c0ae','cab5a0'].includes(h))o.tex=mat.siding;
+ else if(['aa8b61','c0a07a','ad906e','865b3c','a7815a','9b7950','814f3e','78503c','885d3e','866647','ad8e65'].includes(h))o.tex=mat.wood;
+ else if(h==='6d5035')o.tex=mat.bark;
+ else if(['457d3b','538e43','659d47','4d7439'].includes(h))o.tex=mat.leaf;
+ else if(h==='6896a1')o.tex=mat.water;
+ else if(['6f9eae','617e87','627b86'].includes(h)){o.tex=mat.glass;o.glow=.01}
+ else if(['4f585a','414e51','646b6a','343d3d'].includes(h))o.tex=mat.metal;
+}
+function detail(shape,x,y,z,w,h,d,hex,texture=0,ry=0,rz=0,rx=0,range=24){
+ let o=obj(shape,x,y,z,w,h,d,hex,ry,texture,rz,rx);o.detailRange=range;return o
+}
+function db(x,y,z,w,h,d,hex,texture=0,ry=0,rz=0,rx=0,range=24){return detail(cube,x,y,z,w,h,d,hex,texture,ry,rz,rx,range)}
+function ds(x,y,z,w,h,d,hex,texture=0,ry=0,rz=0,rx=0,range=24){return detail(ball,x,y,z,w,h,d,hex,texture,ry,rz,rx,range)}
+function dc(x,y,z,w,h,d,hex,texture=0,ry=0,rz=0,rx=0,range=24){return detail(cyl,x,y,z,w,h,d,hex,texture,ry,rz,rx,range)}
+// Each home has gutters, trim, side glazing, porch rails and light fixtures.
+for(const [x,z,open] of homes){
+ const front=z+3.5;
+ for(const s of [-1,1]){
+  db(x+s*3.95,2.02,front+.025,.13,3.40,.13,'e1d9ca',mat.siding);
+  db(x+s*4.32,3.75,z,.13,.13,7.7,'d0c9bb',mat.metal,0,0,0,42);
+  db(x+s*4.23,2.05,z-3.46,.105,3.38,.105,'c4c0b5',mat.metal);
+  // Side windows on the wall, not the interior.
+  for(const zz of [-1.65,1.65]){
+   db(x+s*4.025,2.05,z+zz,.08,1.16,1.26,'e3ddd0',mat.siding);
+   db(x+s*4.073,2.05,z+zz,.025,.94,1.04,'567684',mat.glass);
+   db(x+s*4.094,2.05,z+zz,.04,.94,.046,'e1d9c8');
+   db(x+s*4.094,2.05,z+zz,.04,.045,1.04,'e1d9c8');
+   db(x+s*4.1,1.43,z+zz,.18,.11,1.38,'cbc5b9',mat.concrete);
+  }
+  for(const dz of [.42,1.7])db(x+s*1.51,.65,front+dz,.11,.73,.11,'e0d6c2',mat.wood);
+  db(x+s*1.51,.98,front+1.06,.12,.12,1.4,'e0d6c2',mat.wood);
+  db(x+s*1.51,.55,front+1.06,.07,.08,1.35,'e0d6c2',mat.wood);
+  for(let dz=.68;dz<1.65;dz+=.24)db(x+s*1.51,.76,front+dz,.05,.40,.05,'e0d6c2');
+  // Shutters, trim and a porch lantern.
+  for(const a of [-1,1])db(x+s*2.45+a*.86,2.02,front+.08,.31,1.23,.075,'5e635c',mat.wood);
+  db(x+s*.93,2.38,front+.14,.12,.25,.13,'393b38',mat.metal);
+  let lamp=db(x+s*.93,2.38,front+.22,.09,.15,.075,'d8c39a',mat.glass);lamp.glow=.14;
+ }
+ db(x,.365,front+2.83,2.15,.06,1.01,'999489',mat.concrete);
+ db(x,.035,front+3.85,2.15,.07,1.02,'aaa59b',mat.concrete);
+ db(x,2.72,front+.09,1.22,.12,.16,'e0d6c4',mat.wood);
+ // Defined foundation and ventilation.
+ db(x,.31,z-3.53,8.05,.31,.08,'928b7e',mat.concrete);
+ db(x+1.8,.23,front+.018,.35,.17,.04,'54534f',mat.metal);
+}
+// Make trash containers hollow with visible bags and correctly oriented wheels.
+// Keep the original collider, climb surface and movable lid references.
+for(const b of props){
+ let {x,z,w,d,h}=b,big=w>1,th=big?.075:.036,hex=b.body.hex;
+ let i=scene.indexOf(b.body);if(i>=0)scene.splice(i,1);
+ b.body=box(x,.085,z,w,.17,d,hex,0,mat.plastic);
+ for(const s of [-1,1]){
+  box(x+s*(w-th)/2,h/2,z,th,h,d,hex,0,big?mat.metal:mat.plastic);
+  box(x,h/2,z+s*(d-th)/2,w,h,th,hex,0,big?mat.metal:mat.plastic);
+  db(x+s*w*.39,h*.50,z+d*.505,.035,h*.69,.033,big?'536f5f':'45675b',mat.plastic);
+  db(x+s*w*.49,h*.95,z,.065,.055,d+.04,'35423e',mat.metal);
+  db(x,h*.95,z+s*d*.49,w,.055,.065,'35423e',mat.metal);
+  if(big)db(x+s*w*.51,h*.65,z,.13,.13,d*.72,'394b42',mat.metal);
+  dc(x+s*w*.38,.14,z-d*.43,.29,.12,.29,'282b2a',mat.plastic,0,Math.PI/2);
+ }
+ b.lid.tex=mat.plastic;
+ // Lid-mounted features are updated with the original lid transform at render time.
+ b.lid.lidDetails=true;
+ for(let j=0;j<(big?6:2);j++){
+  let bx=x+(artRand()-.5)*w*.60,bz=z+(artRand()-.5)*d*.60;
+  ds(bx,h*.47,bz,w*(big?.30:.53),h*.51,d*(big?.42:.61),j%2?'383c3a':'242928',mat.plastic,artRand()*3);
+  ds(bx,h*.75,bz,.065,.09,.065,'242928',mat.plastic);
+ }
+ db(x,h*.43,z+d*.505,big?.38:.18,.13,.012,'b4b6a8',mat.plastic);
+}
+function drawLidDetails(o){
+ const root=mul(T(o.x,o.y,o.z),RX(o.rx||0)),w=o.sx,d=o.sz;
+ for(let s of [-1,1])dynamic(cube,s*w*.29,.065,0,.045,.035,d*.72,'333e3d',root,0,0,0,mat.plastic);
+ dynamic(cube,0,.08,d*.32,w*.38,.045,.065,'171f20',root,0,0,0,mat.plastic);
+}
+// Diner architectural details: glass entrance, readable geometric lettering and masonry base.
+db(18,1.15,22.58,1.38,2.2,.07,'c4c5bc',mat.metal);
+db(18,1.27,22.63,1.12,1.87,.025,'63838b',mat.glass);
+db(18+.43,1.12,22.67,.055,.32,.04,'d2cbc0',mat.metal);
+db(18,.36,22.56,12,.43,.07,'826454',mat.brick);
+const font={D:['1110','1001','1001','1001','1110'],I:['111','010','010','010','111'],N:['1001','1101','1011','1001','1001'],E:['111','100','110','100','111'],R:['1110','1001','1110','1010','1001']};
+let cursor=16.38;for(const ch of 'DINER'){let rows=font[ch];for(let r=0;r<5;r++)for(let k=0;k<rows[r].length;k++)if(rows[r][k]==='1')db(cursor+k*.14,3.43-r*.087,22.97,.13,.082,.045,'f3e6c6',0,0,0,0,42);cursor+=(rows[0].length+1)*.14}
+// Park bench slats and pond shoreline stones.
+for(let j=0;j<3;j++){let x=-25+j*5;for(let k=0;k<4;k++)db(x,.61,8.58+k*.133,1.85,.055,.115,'94724f',mat.wood);for(let k=0;k<3;k++)db(x,.76+k*.19,8.63,1.85,.12,.065,'94724f',mat.wood);}
+for(let j=0;j<25;j++){let t=j*Math.PI*2/25,sz=.17+artRand()*.23;ds(-19+Math.cos(t)*4.22,.10,12+Math.sin(t)*2.43,sz*1.65,sz*.65,sz,'999386',mat.concrete,artRand()*3)}
+// Organic trees: tapered limbs, roots and irregular smaller canopy clusters.
+const trunks=scene.slice(0,oldCount).filter(o=>o.hex==='6d5035');
+function branch(x,y,z,dx,dy,dz,diam){let len=Math.hypot(dx,dy,dz),az=Math.atan2(dx,dz),tilt=Math.atan2(Math.hypot(dx,dz),dy);dc(x+dx/2,y+dy/2,z+dz/2,diam,len,diam,'786047',mat.bark,az,0,tilt,28)}
+for(const t of trunks){
+ let x=t.x,z=t.z,h=t.sy/.68;
+ for(let j=0;j<3;j++){let ang=j*2.094+artRand()*.3,dx=Math.cos(ang)*h*.18,dz=Math.sin(ang)*h*.18;branch(x,h*.39,z,dx,h*.23,dz,.21);for(let k=0;k<3;k++){let a=ang+k*1.4,scale=.85+artRand()*.44;ds(x+dx+Math.cos(a)*h*.11,h*(.66+artRand()*.20),z+dz+Math.sin(a)*h*.11,h*.29*scale,h*.23*scale,h*.26*scale,['53763a','668743','426c36'][(j+k)%3],mat.leaf,artRand()*3,0,0,32)}}
+ for(let j=0;j<4;j++){let a=j*Math.PI/2+.32;branch(x,.12,z,Math.cos(a)*.39,-.065,Math.sin(a)*.39,.12)}
+}
+// Parked cars: lower the visual blockiness with rounded panels, wheel hubs and trim.
+for(const [x,z,hex] of [[-12,3,'8e443d'],[26,26,'4a7390'],[32,25,'ded6c0'],[3,-18,'6f8065']]){
+ for(const o of scene)if(o.hex===hex&&Math.abs(o.x-x)<1&&Math.abs(o.z-z)<2)o.tex=mat.metal;
+ for(const s of [-1,1]){
+  db(x+s*.88,.48,z,.06,.14,3.06,'3e4341',mat.plastic);
+  db(x+s*.75,1.04,z+.25,.045,.035,.25,'c7c6bd',mat.metal);
+  ds(x+s*.84,1.1,z+.58,.23,.15,.24,hex,mat.metal);
+  for(const k of [-1,1]){dc(x+s*.96,.34,z+k*1.15,.43,.07,.43,'a2a7a5',mat.metal,0,Math.PI/2);dc(x+s*1.01,.34,z+k*1.15,.19,.035,.19,'545957',mat.metal,0,Math.PI/2);}
+  db(x+s*.55,.61,z-1.85,.42,.16,.06,'852d28',mat.plastic);
+ }
+ db(x,.32,z+1.86,1.63,.17,.09,'464946',mat.plastic);db(x,.32,z-1.86,1.63,.17,.09,'464946',mat.plastic);
+ db(x,.49,z+1.86,.61,.17,.045,'393d3c',mat.metal);db(x,.48,z-1.92,.30,.15,.025,'dedbd0',mat.plastic);
+}
+// Ground-scale detail only near the player: irregular grass, leaves and driveway seams.
+// Small clusters are geometry, not a dense field of individual blades.
+for(let j=0;j<112;j++){
+ let x=(artRand()-.5)*91,z=(artRand()-.5)*91;
+ if(Math.abs(x)<8||Math.abs(z)<8||solids.some(o=>Math.abs(x-o.x)<o.w/2+.65&&Math.abs(z-o.z)<o.d/2+.65)||Math.hypot((x+19)/4.6,(z-12)/2.8)<1.15)continue;
+ for(let k=0;k<2;k++){let a=artRand()*Math.PI*2;db(x+k*.08,.09,z,.035,.18+artRand()*.11,.013,['697b3e','859851','536b37'][j%3],mat.grass,a,(k-.5)*.45,0,13)}
+}
+// Cache static bounds, inexpensive sphere-frustum rejection and distance LOD.
+// Large ground/roads stay visible; near details never affect physics.
+function visibleArt(o,vp){
+ const radius=Math.hypot(o.sx,o.sy,o.sz)*.53,dx=o.x-player.x,dz=o.z-player.z;
+ const range=o.detailRange||65;if(Math.abs(dx)>range+radius||Math.abs(dz)>range+radius)return false;
+ if(o.hideInside&&player.y<2.6&&Math.abs(player.x-o.hideInside.x)<3.85&&Math.abs(player.z-o.hideInside.z)<3.35)return false;
+ if(o.sx>20||o.sz>20)return true;
+ let p=softTransform(vp,[o.x,o.y,o.z]),margin=radius*2.2;
+ return p[3]+margin>.06&&Math.abs(p[0])<p[3]+margin&&Math.abs(p[1])<p[3]+margin;
+}
+
 for(let i=0;i<5;i++)people.push({x:-34+i*14,z:i%2?6.8:-6.8,phase:i*1.8,dir:i%2?1:-1,shirt:['b15a44','497e9d','d1ae60','66866c','a2798e'][i],reaction:0});
 const player={x:-17,y:.03,z:-5.8,heading:Math.PI,vy:0,walk:0,climb:null};let cameraAngle=0,started=false,keys={},pending=new Set(),last=performance.now(),toastUntil=0,clock=0;let message=document.getElementById('toast');function toast(s){message.textContent=s;message.style.opacity=1;toastUntil=performance.now()+2500}function setKey(k,down){if(down&&!keys[k])pending.add(k);keys[k]=down}window.addEventListener('keydown',e=>{let k=e.key.toLowerCase();if([' ','arrowup','arrowdown','arrowleft','arrowright'].includes(k))e.preventDefault();setKey(k,true)});window.addEventListener('keyup',e=>setKey(e.key.toLowerCase(),false));window.addEventListener('blur',()=>{keys={};pending.clear()});document.querySelectorAll('[data-key]').forEach(b=>{let k=b.dataset.key;b.addEventListener('pointerdown',e=>{e.preventDefault();b.setPointerCapture(e.pointerId);setKey(k,true)});for(let e of ['pointerup','pointercancel','lostpointercapture'])b.addEventListener(e,()=>setKey(k,false))});let drag=false,prev=0;canvas.addEventListener('pointerdown',e=>{drag=true;prev=e.clientX;canvas.setPointerCapture(e.pointerId)});canvas.addEventListener('pointermove',e=>{if(drag){cameraAngle-=(e.clientX-prev)*.007;prev=e.clientX}});canvas.addEventListener('pointerup',()=>drag=false);canvas.addEventListener('pointercancel',()=>drag=false);document.getElementById('play').onclick=()=>{started=true;document.getElementById('start').style.display='none';toast('Explore the town — try opening a trash can!')};
 const dist=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);function near(type){return targets.filter(t=>(!type||t.type===type)&&dist(player,t)<(t.reach||1.5)&&Math.abs(player.y-t.y)<(t.type==='climb'?5.7:1.55)).sort((a,b)=>dist(player,a)-dist(player,b))[0]}function floorAt(x,z,y){let max=0;for(let p of surfaces)if(Math.abs(x-p.x)<p.w/2+.07&&Math.abs(z-p.z)<p.d/2+.07&&p.y<=y+.18)max=Math.max(max,p.y);return max}function blocked(x,z,y){return solids.some(o=>Math.abs(x-o.x)<o.w/2+.2&&Math.abs(z-o.z)<o.d/2+.2&&y+.48>o.y+.04&&y<o.y+o.h-.05)}function reset(){Object.assign(player,{x:-17,z:-5.8,y:0,vy:0,climb:null});toast('Back to the neighborhood')}
@@ -145,6 +296,6 @@ function softDraw(o,m){let model=mul(softVP,m),faces=o.shape.raccoonFaces|| (o.s
 function softFlush(){softFaces.sort((a,b)=>b.depth-a.depth);for(let f of softFaces){ctx.fillStyle=f.color;ctx.beginPath();f.pts.forEach((p,i)=>i?ctx.lineTo(...p):ctx.moveTo(...p));ctx.closePath();ctx.fill()}softFaces=[]}
 function render(){let w=canvas.clientWidth,h=canvas.clientHeight,ratio=Math.min(devicePixelRatio||1,1.5);if(canvas.width!==Math.round(w*ratio)||canvas.height!==Math.round(h*ratio)){canvas.width=Math.round(w*ratio);canvas.height=Math.round(h*ratio)}gl.viewport(0,0,canvas.width,canvas.height);let sky=night?[.075,.11,.19]:[.53,.72,.85];if(compat){ctx.fillStyle=night?'#131c30':'#87b8d9';ctx.fillRect(0,0,canvas.width,canvas.height);softFaces=[];}else{gl.clearColor(...sky,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);}let eye=[player.x+Math.sin(cameraAngle)*4.9,player.y+2.6,player.z+Math.cos(cameraAngle)*4.9];let center=[player.x,player.y+.65,player.z]; // prevent camera crossing walls where practical
 for(let t=1;t>.15;t-=.1){let e=center.map((v,i)=>v+(eye[i]-v)*t);if(!blocked(e[0],e[2],e[1]-.48)){eye=e;break}}
-let vp=mul(persp(canvas.width/canvas.height),view(eye,center));softVP=vp;gl.uniformMatrix4fv(U.uVP,false,vp);gl.uniform3fv(U.uEye,eye);gl.uniform3fv(U.uSky,sky);gl.uniform1f(U.uNight,night);for(let o of scene)if(Math.abs(o.x-player.x)<65&&Math.abs(o.z-player.z)<65&&!(o.hideInside&&player.y<2.6&&Math.abs(player.x-o.hideInside.x)<3.85&&Math.abs(player.z-o.hideInside.z)<3.35))draw(o);for(let p of people)drawPerson(p);dynamic(ball,player.x,floorAt(player.x,player.z,player.y)+.017,player.z,.65,.016,.85,night?'28322c':'4e623d',null,0,0,0,.1);raccoon();if(compat)softFlush();let map=document.getElementById('mini').getContext('2d');map.clearRect(0,0,140,140);map.save();map.translate(70,70);map.scale(1.35,1.35);map.fillStyle='#5c7449';map.fillRect(-52,-52,104,104);map.fillStyle='#60656a';map.fillRect(-52,-5,104,10);map.fillRect(-4.5,-52,9,104);map.fillStyle='#c6a98a';for(let [x,z] of [[-17,-13],[-30,-15],[17,-15],[31,-14],[-19,22],[-33,22],[18,18]])map.fillRect(x-4,z-3.5,8,7);map.fillStyle='#7da7b8';map.fillRect(-23,10,8,4);map.fillStyle='#f5ba6c';map.beginPath();map.arc(player.x,player.z,2,0,Math.PI*2);map.fill();map.restore()}
+let vp=mul(persp(canvas.width/canvas.height),view(eye,center));softVP=vp;gl.uniformMatrix4fv(U.uVP,false,vp);gl.uniform3fv(U.uEye,eye);gl.uniform3fv(U.uSky,sky);gl.uniform1f(U.uNight,night);for(let o of scene)if(visibleArt(o,vp)){draw(o);if(o.lidDetails)drawLidDetails(o);}for(let p of people)drawPerson(p);dynamic(ball,player.x,floorAt(player.x,player.z,player.y)+.017,player.z,.65,.016,.85,night?'28322c':'4e623d',null,0,0,0,.1);raccoon();if(compat)softFlush();let map=document.getElementById('mini').getContext('2d');map.clearRect(0,0,140,140);map.save();map.translate(70,70);map.scale(1.35,1.35);map.fillStyle='#5c7449';map.fillRect(-52,-52,104,104);map.fillStyle='#60656a';map.fillRect(-52,-5,104,10);map.fillRect(-4.5,-52,9,104);map.fillStyle='#c6a98a';for(let [x,z] of [[-17,-13],[-30,-15],[17,-15],[31,-14],[-19,22],[-33,22],[18,18]])map.fillRect(x-4,z-3.5,8,7);map.fillStyle='#7da7b8';map.fillRect(-23,10,8,4);map.fillStyle='#f5ba6c';map.beginPath();map.arc(player.x,player.z,2,0,Math.PI*2);map.fill();map.restore()}
 function frame(t){let dt=Math.min(.08,(t-last)/1000);last=t;try{update(dt);render();requestAnimationFrame(frame)}catch(e){fatal(e);console.error(e)}}render();document.getElementById('play').disabled=false;document.getElementById('play').textContent='Explore Maple Creek';document.getElementById('boot-status').textContent=compat?'Compatibility mode: reduced graphics, full exploration controls.':'3D engine ready.';requestAnimationFrame(frame);
 </script></body></html>
